@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE `usersubscription` ADD COLUMN `lastReminderSentAt` DATETIME(3) NULL;
+ALTER TABLE `UserSubscription` ADD COLUMN `lastReminderSentAt` DATETIME(3) NULL;
