@@ -1,91 +1,89 @@
 import React from "react";
+import { motion } from "framer-motion";
+import CardSpotlight from "../../AI/CardSpotlight";
 
 export default function ChooseUs() {
   return (
-    <section className="chooseus-style-two bg-color-3">
+    <section className="chooseus-style-two bg-color-3" style={{ position: "relative" }}>
       {/* Background Pattern */}
       <div
         className="pattern-layer"
         style={{ backgroundImage: "url(/assets/images/shape/shape-12.png)" }}
       ></div>
 
-      <div className="auto-container">
+      <div className="auto-container" style={{ position: "relative", zIndex: 2 }}>
         {/* Section Title */}
-        <div className="sec-title centred light">
+        <motion.div
+          className="sec-title centred light"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
           <h6>Key Highlights</h6>
           <h2>Why Choose Foliomax</h2>
-          
-        </div>
+        </motion.div>
 
-        <div className="row clearfix">
+        <div className="row clearfix align-items-center">
           {/* Left Column */}
           <div className="col-lg-4 col-md-12 col-sm-12 left-column">
             <div className="left-content">
               {/* Block 1 */}
-              <div className="chooseus-block-two">
-                <div className="inner-box">
+              <motion.div
+                className="chooseus-block-two"
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+              >
+                <CardSpotlight className="inner-box glowing-border-card" style={{ borderRadius: "16px" }}>
                   <div className="icon-box">
-                    <div
-                      className="icon-bg"
-                      style={{
-                        backgroundImage:
-                          "url(/assets/images/shape/shape-11.png)",
-                      }}
-                    ></div>
-                    <div className="icon">
-                      <img
-                        src="/assets/images/icons/icon-75.png"
-                        alt="Friendly & Expert"
-                      />
-                    </div>
+                    <img
+                      src="/assets/images/icons/icon-75.png"
+                      alt="Market Precision"
+                    />
                   </div>
-                  <h3>Real-Time Market Precision</h3>
-                  {/* <p>
-                    It
-helps you to make your
-investment choice better
-and ….
-                  </p> */}
-                </div>
-              </div>
+                  <div className="text-content">
+                    <h3>Real-Time Market Precision</h3>
+                  </div>
+                </CardSpotlight>
+              </motion.div>
 
               {/* Block 2 */}
-              <div className="chooseus-block-two">
-                <div className="inner-box">
+              <motion.div
+                className="chooseus-block-two"
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                <CardSpotlight className="inner-box glowing-border-card" style={{ borderRadius: "16px" }}>
                   <div className="icon-box">
-                    <div
-                      className="icon-bg"
-                      style={{
-                        backgroundImage:
-                          "url(/assets/images/shape/shape-11.png)",
-                      }}
-                    ></div>
-                    <div className="icon">
-                      <img
-                        src="/assets/images/icons/icon-76.png"
-                        alt="Demo Account"
-                      />
-                    </div>
+                    <img
+                      src="/assets/images/icons/icon-76.png"
+                      alt="Decision Tools"
+                    />
                   </div>
-                  <h3>Data-Driven Decision Tools</h3>
-                  {/* <p>
-                   That
-helps you to discover
-stocks on different
-parameters
-                  </p> */}
-                </div>
-              </div>
+                  <div className="text-content">
+                    <h3>Data-Driven Decision Tools</h3>
+                  </div>
+                </CardSpotlight>
+              </motion.div>
             </div>
           </div>
 
-          {/* Center Logo Column */}
-          <div className="col-lg-4 col-md-12 col-sm-12 left-column">
+          {/* Center Logo Column with AI Orbit Ring */}
+          <div className="col-lg-4 col-md-12 col-sm-12 center-logo-column">
             <div className="logo-box">
-              <figure className="logo">
+              <figure className="logo chooseus-center-orbit">
                 <img
                   src="/assets/images/icons/logo-1.png"
                   alt="Company Logo"
+                  style={{
+                    filter: "drop-shadow(0 0 35px rgba(52, 211, 153, 0.3))",
+                    position: "relative",
+                    zIndex: 2,
+                  }}
                 />
               </figure>
             </div>
@@ -95,56 +93,46 @@ parameters
           <div className="col-lg-4 col-md-12 col-sm-12 right-column">
             <div className="right-content">
               {/* Block 3 */}
-              <div className="chooseus-block-two">
-                <div className="inner-box">
+              <motion.div
+                className="chooseus-block-two"
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+              >
+                <CardSpotlight className="inner-box glowing-border-card" style={{ borderRadius: "16px" }}>
                   <div className="icon-box">
-                    <div
-                      className="icon-bg"
-                      style={{
-                        backgroundImage:
-                          "url(/assets/images/shape/shape-11.png)",
-                      }}
-                    ></div>
-                    <div className="icon">
-                      <img
-                        src="/assets/images/icons/icon-77.png"
-                        alt="24/7 Support"
-                      />
-                    </div>
+                    <img
+                      src="/assets/images/icons/icon-77.png"
+                      alt="Comprehensive Monitoring"
+                    />
                   </div>
-                  <h3>Comprehensive Monitoring</h3>
-                  {/* <p>
-                    Support for
-subscribers
-                  </p> */}
-                </div>
-              </div>
+                  <div className="text-content">
+                    <h3>Comprehensive Monitoring</h3>
+                  </div>
+                </CardSpotlight>
+              </motion.div>
 
               {/* Block 4 */}
-              <div className="chooseus-block-two">
-                <div className="inner-box">
+              <motion.div
+                className="chooseus-block-two"
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                <CardSpotlight className="inner-box glowing-border-card" style={{ borderRadius: "16px" }}>
                   <div className="icon-box">
-                    <div
-                      className="icon-bg"
-                      style={{
-                        backgroundImage:
-                          "url(/assets/images/shape/shape-11.png)",
-                      }}
-                    ></div>
-                    <div className="icon">
-                      <img
-                        src="/assets/images/icons/icon-78.png"
-                        alt="Award Winner"
-                      />
-                    </div>
+                    <img
+                      src="/assets/images/icons/icon-78.png"
+                      alt="All-in-One Ecosystem"
+                    />
                   </div>
-                  <h3>All-in-On<br/>Ecosystem</h3>
-                  {/* <p>
-                    Trusted by thousands of investors and recognised for
-                    transparent, data-driven market insights.
-                  </p> */}
-                </div>
-              </div>
+                  <div className="text-content">
+                    <h3>All-in-One Ecosystem</h3>
+                  </div>
+                </CardSpotlight>
+              </motion.div>
             </div>
           </div>
         </div>

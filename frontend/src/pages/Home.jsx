@@ -1,6 +1,5 @@
 import React from 'react'
 import Banner from '../components/Home/Banner/Banner.jsx'
-import Calculator from '../components/Home/Calculator/Calculator.jsx'
 import ChooseUs from '../components/Home/ChooseUs/ChooseUs.jsx'
 import WhatWeOffer from '../components/Home/WhatWeOffer/WhatWeOffer.jsx'
 import PayoutSystem from '../components/Home/PayoutSystem/PayoutSystem.jsx'
@@ -19,7 +18,6 @@ export default function Home() {
       <Banner />
       <WhatWeOffer/>
       <About/>
-      <Calculator/>
       {/* <PopularPair/> */}
       <Nifty50FullChart/>
       {/* <PopularStocks/> */}

@@ -1,0 +1,404 @@
+/* ==========================================================================
+   MINIMAL, REALISTIC AI MOTIONS & EFFECTS (STOCKPROMPT.AI INSPIRED)
+   Clean, understated, and performance-optimized.
+   ========================================================================== */
+
+/* 1. Subtle Micro-Float */
+@keyframes floatSubtle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes floatSubtleReverse {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes orbitSlow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pingMinimal {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(1.1);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+}
+
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* 2. Minimal Live Dot */
+.ai-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #34d399;
+  display: inline-block;
+  animation: pingMinimal 2.5s infinite ease-in-out;
+}
+
+/* 3. Minimal AI Prompt Console */
+.ai-prompt-console-minimal {
+  margin-top: 20px;
+  margin-bottom: 22px;
+  max-width: 540px;
+  position: relative;
+  z-index: 10;
+}
+
+.ai-prompt-box-inner {
+  position: relative;
+  background: rgba(14, 23, 17, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 6px 8px 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ai-prompt-box-inner:focus-within,
+.ai-prompt-box-inner:hover {
+  border-color: rgba(52, 211, 153, 0.45);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), 0 0 15px rgba(16, 185, 129, 0.1);
+}
+
+.ai-prompt-sparkle {
+  color: #34d399;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.ai-prompt-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f1f5f9;
+  font-size: 13.5px;
+  font-family: inherit;
+  font-weight: 400;
+}
+
+.ai-prompt-input::placeholder {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.ai-prompt-btn-minimal {
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  padding: 6px 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.ai-prompt-btn-minimal:hover {
+  background: rgba(52, 211, 153, 0.2);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #a7f3d0;
+}
+
+/* Minimalist Prompt Chips */
+.ai-prompt-chips-minimal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.ai-chip-minimal {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #94a3b8;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.ai-chip-minimal:hover {
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #34d399;
+}
+
+/* Minimalist AI Output Card */
+.ai-output-minimal {
+  background: rgba(12, 20, 15, 0.94);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-top: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.ai-output-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ai-output-title-minimal {
+  font-size: 12px;
+  font-weight: 600;
+  color: #34d399;
+  letter-spacing: 0.3px;
+}
+
+.ai-output-close {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+  transition: color 0.18s ease;
+}
+
+.ai-output-close:hover {
+  color: #f8fafc;
+}
+
+.ai-output-text-minimal {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #cbd5e1;
+  margin: 0 0 10px 0;
+}
+
+.ai-cursor-blink {
+  display: inline-block;
+  width: 1.5px;
+  height: 12px;
+  background: #34d399;
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: cursorBlink 0.8s infinite;
+}
+
+.ai-output-metrics-minimal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-metric-tag-minimal {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.ai-metric-label {
+  color: #64748b;
+  margin-right: 4px;
+}
+
+.ai-metric-val {
+  color: #34d399;
+  font-weight: 500;
+}
+
+/* 4. Subtle Floating Mockup Cards */
+.banner-style-four .image-box .image-content {
+  animation: floatSubtle 6s ease-in-out infinite !important;
+}
+
+.banner-style-four .image-box .market-comparison {
+  animation: floatSubtleReverse 7s ease-in-out infinite !important;
+}
+
+/* 5. Minimal Card Spotlight Sheen */
+.ai-card-spotlight:hover .spotlight-overlay {
+  opacity: 1 !important;
+}
+
+/* 6. Subtle Orbit Ring in ChooseUs */
+.chooseus-center-orbit {
+  position: relative;
+  display: inline-block;
+}
+
+.chooseus-center-orbit::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px dashed rgba(52, 211, 153, 0.2);
+  animation: orbitSlow 24s linear infinite;
+  pointer-events: none;
+}
+
+/* 7. Understated Card Glow */
+.glowing-border-card {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.glowing-border-card:hover {
+  border-color: rgba(52, 211, 153, 0.35);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+/* 8. Minimal Hero Architecture (StockPrompt.ai Inspired) */
+.banner-minimal-hero {
+  padding: 190px 0 100px 0 !important;
+  text-align: center;
+}
+
+.hero-minimal-content {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 9999px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #34d399;
+  margin-bottom: 22px;
+  letter-spacing: 0.3px;
+}
+
+.hero-minimal-title {
+  font-size: 48px !important;
+  line-height: 1.18 !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  margin: 0 auto 20px auto !important;
+  letter-spacing: -1.2px;
+  max-width: 860px;
+}
+
+.hero-minimal-title .highlight-text {
+  background: linear-gradient(135deg, #a7f3d0 0%, #34d399 50%, #10b981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-minimal-desc {
+  font-size: 16px !important;
+  line-height: 1.75 !important;
+  color: #94a3b8 !important;
+  max-width: 760px;
+  margin: 0 auto 30px auto !important;
+  text-align: center !important;
+}
+
+.ai-prompt-console-minimal {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto 32px auto;
+}
+
+.ai-prompt-chips-minimal {
+  justify-content: center;
+}
+
+.hero-proof-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  width: 100%;
+  max-width: 840px;
+  margin: 0 auto;
+}
+
+.hero-proof-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.hero-proof-check {
+  color: #34d399;
+  font-weight: bold;
+}
+
+.hero-proof-star {
+  color: #fbbf24;
+}
+
+.hero-proof-stat {
+  color: #34d399;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .hero-minimal-title {
+    font-size: 32px !important;
+    line-height: 1.25 !important;
+  }
+  .banner-minimal-hero {
+    padding: 140px 0 70px 0 !important;
+  }
+  .hero-minimal-desc {
+    font-size: 14.5px !important;
+  }
+}

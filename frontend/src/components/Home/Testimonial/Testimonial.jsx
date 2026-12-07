@@ -1,6 +1,8 @@
 import React from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Autoplay } from "swiper/modules";
+import { motion } from "framer-motion";
+import CardSpotlight from "../../AI/CardSpotlight";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
@@ -37,13 +39,19 @@ export default function Testimonial() {
   ];
 
   return (
-    <section className="testimonial-section sec-pad">
+    <section className="testimonial-section sec-pad" style={{ position: "relative" }}>
       <div className="auto-container">
         {/* Section Header */}
-        <div className="sec-title centred">
+        <motion.div
+          className="sec-title centred"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
           <h6>Testimonials</h6>
           <h2>The Foliomax Success Stories.</h2>
-        </div>
+        </motion.div>
 
         {/* Header Box */}
         <div className="upper-box">
@@ -73,23 +81,17 @@ export default function Testimonial() {
                   />
                   Real users. Real experiences. Real results
                 </h5>
-                {/* <div className="link">
-                  <a href="/">
-                    <i className="flaticon-right-arrow"></i>
-                  </a>
-                </div> */}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Testimonial Slider */}
+        {/* Testimonial Slider with Card Spotlight */}
         <Swiper
           modules={[Navigation, Pagination, Autoplay]}
           spaceBetween={30}
           slidesPerView={2}
-          // pagination={{ clickable: true }}
-          autoplay={{ delay: 4000, disableOnInteraction: false }}
+          autoplay={{ delay: 4500, disableOnInteraction: false }}
           loop={true}
           breakpoints={{
             0: { slidesPerView: 1 },
@@ -101,7 +103,7 @@ export default function Testimonial() {
           {testimonials.map((item, index) => (
             <SwiperSlide key={index}>
               <div className="testimonial-block-one">
-                <div className="inner-box">
+                <CardSpotlight className="inner-box glowing-border-card" style={{ borderRadius: "18px" }}>
                   <div className="author-box">
                     <div className="icon-box">
                       <i className="flaticon-quotation"></i>
@@ -133,7 +135,7 @@ export default function Testimonial() {
                       ))}
                     </ul>
                   </div>
-                </div>
+                </CardSpotlight>
               </div>
             </SwiperSlide>
           ))}

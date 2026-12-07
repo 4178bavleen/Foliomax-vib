@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import CardSpotlight from "../../AI/CardSpotlight";
 
 export default function WhatWeOffer() {
-  // Tab data
+  // Tab data (100% original content preserved)
   const tabs = [
     {
       title: "Real-Time NSE Market Insights",
@@ -25,21 +27,27 @@ export default function WhatWeOffer() {
     },
   ];
 
-  // ✅ FIX 1: Default active tab must exist
+  // Default active tab
   const [activeTab, setActiveTab] = useState(tabs[0].title);
 
-  // ✅ FIX 2: Add fallback safety
+  // Fallback safety
   const activeContent =
     tabs.find((tab) => tab.title === activeTab) || tabs[0];
 
   return (
-    <section className="offer-section sec-pad-custom">
+    <section className="offer-section sec-pad-custom" style={{ position: "relative" }}>
       <div className="auto-container">
         {/* Section Title */}
-        <div className="sec-title-custom centred">
+        <motion.div
+          className="sec-title-custom centred"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
           <h6>What we Offer</h6>
           <h2>Provide all your needs</h2>
-        </div>
+        </motion.div>
 
         <div className="tabs-box">
           <div className="row clearfix">
@@ -48,73 +56,94 @@ export default function WhatWeOffer() {
               <div className="left-content">
                 <div className="tab-btn-box">
                   <ul className="tab-btns tab-buttons clearfix">
-                    {tabs.map((tab) => (
-                      <li
-                        key={tab.title}
-                        className={`tab-btn ${
-                          activeTab === tab.title ? "active-btn" : ""
-                        }`}
-                        onClick={() => setActiveTab(tab.title)}
-                      >
-                        {tab.title}
-                      </li>
-                    ))}
+                    {tabs.map((tab) => {
+                      const isActive = activeTab === tab.title;
+                      return (
+                        <li
+                          key={tab.title}
+                          className={`tab-btn ${isActive ? "active-btn" : ""}`}
+                          onClick={() => setActiveTab(tab.title)}
+                          style={{
+                            position: "relative",
+                            cursor: "pointer",
+                            transition: "all 0.3s ease",
+                          }}
+                        >
+                          {tab.title}
+                          {isActive && (
+                            <motion.span
+                              layoutId="activeTabBadge"
+                              style={{
+                                position: "absolute",
+                                left: 0,
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                                width: "4px",
+                                height: "60%",
+                                background: "#34d399",
+                                borderRadius: "0 4px 4px 0",
+                                boxShadow: "0 0 10px #34d399",
+                              }}
+                              transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                            />
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
-
-                {/* <div className="inner-box">
-                  <h5>Interesting Fact</h5>
-                  <p>
-                    <img
-                      src="/assets/images/icons/icon-24.png"
-                      alt="Trades icon"
-                    />
-                    No. of Trades Opened Last Month
-                  </p>
-                  <h3>
-                    10 <span>Million</span>
-                  </h3>
-                </div> */}
               </div>
             </div>
 
-            {/* Middle Column - Tab Content */}
+            {/* Middle Column - Tab Content with Framer Motion Animation */}
             <div className="col-lg-5 col-md-12 col-sm-12 content-column">
               <div className="tabs-content">
                 <div className="tab active-tab">
-                  <div className="content-box">
-                    <div className="text-box">
-                      <h3>{activeContent.title}</h3>
-                      <p>{activeContent.text}</p>
-                      {/* <a href="/">
-                        <span>Read More</span>
-                      </a> */}
-                    </div>
-                    <figure className="image-box">
-                      <img
-                        src={activeContent.image}
-                        alt={activeContent.title}
-                      />
-                    </figure>
-                  </div>
+                  <CardSpotlight className="content-box glowing-border-card" style={{ borderRadius: "18px" }}>
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activeContent.title}
+                        initial={{ opacity: 0, y: 15 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -15 }}
+                        transition={{ duration: 0.35, ease: "easeOut" }}
+                      >
+                        <div className="text-box">
+                          <h3>{activeContent.title}</h3>
+                          <p>{activeContent.text}</p>
+                        </div>
+                        <figure className="image-box" style={{ overflow: "hidden", borderRadius: "12px" }}>
+                          <motion.img
+                            src={activeContent.image}
+                            alt={activeContent.title}
+                            initial={{ scale: 1.05 }}
+                            animate={{ scale: 1 }}
+                            transition={{ duration: 0.5, ease: "easeOut" }}
+                            style={{ width: "100%", height: "auto", display: "block" }}
+                          />
+                        </figure>
+                      </motion.div>
+                    </AnimatePresence>
+                  </CardSpotlight>
                 </div>
               </div>
             </div>
 
             {/* Right Column */}
             <div className="col-lg-4 col-md-12 col-sm-12 right-column">
-              <div className="right-content">
+              <CardSpotlight className="right-content glowing-border-card" style={{ borderRadius: "18px" }}>
                 <div className="text-box">
                   <h5>Payout Details 2026</h5>
                   <p>Blame belongs those who fail foresee.</p>
                 </div>
-                <figure className="image-box">
+                <figure className="image-box" style={{ overflow: "hidden", borderRadius: "12px" }}>
                   <img
                     src="/assets/images/resource/dashboard-2.jpg"
                     alt="Payout dashboard"
+                    style={{ transition: "transform 0.5s ease" }}
                   />
                 </figure>
-              </div>
+              </CardSpotlight>
             </div>
           </div>
         </div>

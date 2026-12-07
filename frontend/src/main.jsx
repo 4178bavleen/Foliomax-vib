@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import App from './App.jsx'
+import './Styles/darkTheme.css'
+import './Styles/aiEffects.css'
 
 // Old email links were built with a trailing slash in CLIENT_URL, producing
 // paths like "//verify-email". React Router won't match those, so collapse

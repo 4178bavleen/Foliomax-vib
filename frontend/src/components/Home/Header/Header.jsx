@@ -182,9 +182,10 @@ const renderDesktopMenu = () => (
     position: "absolute",
     top: "45px",
     right: 0,
-    background: "#fff",
-    boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
-    borderRadius: "8px",
+    background: "#0f1712",
+    boxShadow: "0 12px 30px rgba(0,0,0,0.6)",
+    borderRadius: "10px",
+    border: "1px solid rgba(80, 160, 110, 0.25)",
     minWidth: "160px",
     padding: "8px 0",
     zIndex: 999,
@@ -201,6 +202,7 @@ const renderDesktopMenu = () => (
       textAlign: "left",
       cursor: "pointer",
       fontWeight: 500,
+      color: "#f1f5f9",
     }}
   >
     Dashboard
@@ -380,8 +382,9 @@ const renderDesktopMenu = () => (
         }}
         style={{
           padding: "10px",
-          border: "none",
-          background: "#f5f5f5",
+          border: "1px solid rgba(80, 160, 110, 0.25)",
+          background: "#121a14",
+          color: "#f1f5f9",
           borderRadius: "6px",
           cursor: "pointer",
           fontWeight: 500,
@@ -397,8 +400,8 @@ const renderDesktopMenu = () => (
         }}
         style={{
           padding: "10px",
-          border: "none",
-          background: "#fff1f0",
+          border: "1px solid rgba(239, 68, 68, 0.3)",
+          background: "rgba(239, 68, 68, 0.1)",
           color: "#ff4d4f",
           borderRadius: "6px",
           cursor: "pointer",

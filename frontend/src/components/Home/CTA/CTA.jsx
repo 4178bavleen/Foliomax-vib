@@ -29,24 +29,39 @@ export default function CTA() {
            
           </h3> */}
 
-          <div className="lower-box">
+          <div className="cta-action-group">
             {/* Start Trading Button */}
             <a href="/login" className="theme-btn btn-two">
               <span>Sign In</span>
             </a>
 
-            {/* Chat Box */}
-            <div className="chat-box">
-              <div className="image-box">
+            {/* Connect With Us */}
+            <a href="/contact-us" className="cta-connect-btn">
+              <div className="cta-avatar-wrap">
                 <img
                   src="/assets/images/resource/chat-1.png"
                   alt="Chat illustration"
                 />
+                <span className="cta-online-indicator" />
               </div>
-              <button type="button">
-                <a href="/contact-us"> Connect With <br /> Us </a>
-              </button>
-            </div>
+              <div className="cta-connect-text">
+                <span className="cta-connect-label">Have questions?</span>
+                <span className="cta-connect-title">Connect With Us</span>
+              </div>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
           </div>
         </div>
       </div>

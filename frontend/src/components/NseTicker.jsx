@@ -29,20 +29,29 @@ export default function NseTicker() {
   if (!stocks.length) return null;
 
   return (
-    <div className="tv-ticker-wrapper">
+    <div className="tv-ticker-wrapper" style={{ position: "relative", backdropFilter: "blur(8px)" }}>
       <div className="tv-ticker">
         {[...stocks, ...stocks].map((s, i) => {
           const up = s.changePercent >= 0;
 
           return (
             <div className="tv-item" key={i}>
-              <span className="tv-symbol">{s.symbol}</span>
+              <span className="tv-symbol" style={{ letterSpacing: "0.5px" }}>
+                {s.symbol}
+              </span>
 
               <span className="tv-price">
                 ₹{s.price.toFixed(2)}
               </span>
 
-              <span className={up ? "tv-up" : "tv-down"}>
+              <span
+                className={up ? "tv-up" : "tv-down"}
+                style={{
+                  textShadow: up
+                    ? "0 0 10px rgba(52, 211, 153, 0.4)"
+                    : "0 0 10px rgba(239, 68, 68, 0.4)",
+                }}
+              >
                 {up ? "▲" : "▼"} {Math.abs(s.changePercent).toFixed(2)}%
               </span>
 

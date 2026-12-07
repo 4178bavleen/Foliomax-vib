@@ -1,45 +1,86 @@
-
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import CardSpotlight from "../../AI/CardSpotlight";
+
+const DEFAULT_FAQS = [
+  {
+    question: "What is Foliomax and how does it help investors?",
+    answer:
+      "Foliomax is a comprehensive financial intelligence and portfolio analytics platform. We empower investors with data-driven stock insights, curated portfolios, risk assessment tools, and financial calculators to make confident, long-term wealth building decisions.",
+  },
+  {
+    question: "How do I get started with Foliomax?",
+    answer:
+      "Getting started is quick and simple. Create a free account to explore market overviews, basic stock lists, and calculators. When you're ready for deeper analysis, upgrade to our premium tiers to access curated stock recommendations and full portfolio insights.",
+  },
+  {
+    question: "Is Foliomax suitable for beginner investors?",
+    answer:
+      "Yes! Foliomax is designed for all experience levels. Beginners can utilize our educational tutorials, intuitive calculators, and simplified stock summaries, while experienced investors benefit from comprehensive valuation models and risk metrics.",
+  },
+  {
+    question: "What tools and calculators are available on Foliomax?",
+    answer:
+      "We provide a suite of investor tools including CAGR calculators, Retirement planning models, Stock Valuation estimators (DCF, P/E, Gordon Growth), Mutual Fund / ETF analysis, and our proprietary PortfolioIQ analytics engine.",
+  },
+  {
+    question: "How secure and private is my financial data?",
+    answer:
+      "We prioritize your security and confidentiality. Foliomax uses bank-grade 256-bit encryption for all data transmissions, adheres to strict industry compliance standards, and never shares or sells your personal information.",
+  },
+  {
+    question: "How often are stock recommendations and insights updated?",
+    answer:
+      "Our market insights and portfolio scores are updated continuously during market trading hours and reconciled daily with official market feeds to ensure you always have timely, actionable data.",
+  },
+];
 
 export default function FAQ() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [faqs, setFaqs] = useState([]);
+  const [faqs, setFaqs] = useState(DEFAULT_FAQS);
 
   useEffect(() => {
+    let isMounted = true;
     const fetchFaqs = async () => {
       try {
+        const apiBase = import.meta.env.VITE_API_BASE;
+        if (!apiBase) return;
+
         const res = await fetch(
-          `${import.meta.env.VITE_API_BASE}/foliomax/public/faq-categories/general`
+          `${apiBase}/foliomax/public/faq-categories/general`
         );
+        if (!res.ok) return;
 
         const json = await res.json();
-        const generalFaqs = json?.data?.faqs || [];
+        const generalFaqs = json?.data?.faqs;
 
-        setFaqs(
-          generalFaqs.map((faq) => ({
-            question: faq.question,
-            answer: faq.answer,
-          }))
-        );
+        if (isMounted && Array.isArray(generalFaqs) && generalFaqs.length > 0) {
+          setFaqs(
+            generalFaqs.map((faq) => ({
+              question: faq.question,
+              answer: faq.answer,
+            }))
+          );
+        }
       } catch (err) {
-        console.error("FAQ fetch error:", err);
+        console.warn("FAQ API offline or unreachable, using default FAQs:", err);
       }
     };
 
     fetchFaqs();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const toggleFAQ = (index) => {
-    setActiveIndex((current) =>
-      current === index ? null : index
-    );
+    setActiveIndex((current) => (current === index ? null : index));
   };
 
   return (
     <>
       <style>{`
         /* LEFT IMAGE SECTION */
-
         .fm-faq-left {
           position: relative;
           padding: 16px 0 18px 16px;
@@ -66,7 +107,9 @@ export default function FAQ() {
           bottom: -18px;
           width: 75%;
           height: 75%;
-          background: #eaf1e9;
+          background: rgba(50, 78, 49, 0.25);
+          border: 1px solid rgba(80, 160, 110, 0.2);
+          border-radius: 8px;
           z-index: 0;
         }
 
@@ -76,8 +119,9 @@ export default function FAQ() {
           width: 100%;
           height: 570px;
           overflow: hidden;
-          border-radius: 5px;
-          background: #edf1ed;
+          border-radius: 12px;
+          border: 1px solid rgba(80, 160, 110, 0.25);
+          background: #0f1712;
         }
 
         .fm-faq-left .fm-faq-image {
@@ -92,8 +136,6 @@ export default function FAQ() {
         .fm-faq-left .fm-faq-image-frame:hover .fm-faq-image {
           transform: scale(1.025);
         }
-
-        /* COMPACT FLOATING SUPPORT CARD */
 
         .fm-faq-left .fm-support-card {
           position: absolute;
@@ -132,132 +174,172 @@ export default function FAQ() {
         .fm-faq-left .fm-support-heading h6 {
           margin: 0;
           color: #fff;
-          white-space: nowrap;
+          font-size: 15px;
+          font-weight: 700;
         }
 
-        /* LEFT RESPONSIVE */
-
-        @media (max-width: 1199px) {
-          .fm-faq-left {
-            margin-left: 15px;
-          }
-
-          .fm-faq-left .fm-faq-image-frame {
-            height: 510px;
-          }
+        .faq-accordion .accordion-box {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
         }
 
-        @media (max-width: 991px) {
-          .fm-faq-left {
-            max-width: 650px;
-            width: calc(100% - 25px);
-            margin: 0 auto 45px;
-          }
-
-          .fm-faq-left .fm-faq-image-frame {
-            height: 520px;
-          }
+        .faq-accordion .accordion-box .block {
+          background: rgba(18, 26, 20, 0.85);
+          border: 1px solid rgba(80, 160, 110, 0.22);
+          border-radius: 14px;
+          overflow: hidden;
+          transition: all 0.3s ease;
         }
 
-        @media (max-width: 575px) {
-          .fm-faq-left {
-            width: calc(100% - 12px);
-            padding: 12px 0 18px 12px;
-          }
+        .faq-accordion .accordion-box .block.active-faq-block {
+          border-color: rgba(52, 211, 153, 0.5);
+          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(16, 185, 129, 0.15);
+        }
 
-          .fm-faq-left .fm-faq-image-frame {
-            height: 390px;
-          }
+        .faq-accordion .acc-btn {
+          padding: 18px 22px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          cursor: pointer;
+          user-select: none;
+        }
 
-          .fm-faq-left::after {
-            right: -10px;
-            bottom: -10px;
-          }
+        .faq-accordion .acc-btn h5 {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 600;
+          color: #f8fafc;
+          transition: color 0.25s ease;
+        }
 
-          .fm-faq-left .fm-support-card {
-            left: 0;
-            bottom: -12px;
-            min-width: 170px;
-            padding: 11px 15px;
-          }
+        .faq-accordion .block.active-faq-block .acc-btn h5 {
+          color: #34d399;
+        }
 
-          .fm-faq-left .fm-support-check {
-            width: 24px;
-            height: 24px;
-          }
+        .faq-accordion .acc-content {
+          padding: 0 22px 20px 22px;
+          color: #94a3b8;
+          font-size: 14px;
+          line-height: 1.7;
         }
       `}</style>
 
-      <section className="faq-section sec-pad">
+      <section className="faq-style-two sec-pad" style={{ position: "relative" }}>
         <div className="auto-container">
-          <div className="row clearfix">
+          <div className="row clearfix align-items-center">
 
-            {/* LEFT IMAGE SECTION */}
-            <div className="col-lg-6 col-md-12 col-sm-12 image-column">
+            {/* Left Image Column */}
+            <motion.div
+              className="col-lg-5 col-md-12 col-sm-12 image-column"
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
               <div className="fm-faq-left">
-
                 <div className="fm-faq-image-frame">
                   <img
-                    src="/assets/images/resource/faq-1.png"
-                    alt="Financial investment dashboard"
                     className="fm-faq-image"
+                    src="/assets/images/resource/faq-1.jpg"
+                    alt="Foliomax customer support"
                   />
                 </div>
-
-                <div className="fm-support-card">
+                <div className="fm-support-card" style={{ boxShadow: "0 10px 25px rgba(0, 0, 0, 0.5), 0 0 15px rgba(52, 211, 153, 0.3)" }}>
                   <div className="fm-support-heading">
                     <span className="fm-support-check">✓</span>
-                    <h6>24/7 Support</h6>
+                    <h6>24/7 Dedicated Support</h6>
                   </div>
                 </div>
-
               </div>
-            </div>
+            </motion.div>
 
-            {/* RIGHT SECTION: ORIGINAL DESIGN */}
-            <div className="col-lg-6 col-md-12 col-sm-12 content-column">
-              <div className="content-box">
+            {/* Right Accordion Column with Smooth Framer Motion */}
+            <motion.div
+              className="col-lg-7 col-md-12 col-sm-12 content-column"
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <div className="content-box" style={{ paddingLeft: "15px" }}>
                 <div className="sec-title">
-                  <h6>Faq’s</h6>
-                  <h2>Your Financial Journey, Clearly Explained.</h2>
+                  <h6>General FAQ's</h6>
+                  <h2>Frequently Asked Questions</h2>
                 </div>
 
-                <ul className="accordion-box">
-                  {faqs.map((faq, index) => (
-                    <li
-                      key={index}
-                      className={`accordion block ${
-                        activeIndex === index ? "active-block" : ""
-                      }`}
-                    >
-                      <div
-                        className={`acc-btn ${
-                          activeIndex === index ? "active" : ""
-                        }`}
-                        onClick={() => toggleFAQ(index)}
-                        style={{ cursor: "pointer" }}
-                      >
-                        <h5>{faq.question}</h5>
-                      </div>
+                <div className="faq-accordion">
+                  <ul className="accordion-box clearfix">
+                    {faqs.map((faq, index) => {
+                      const isOpen = activeIndex === index;
+                      return (
+                        <li
+                          key={index}
+                          className={`block ${isOpen ? "active-faq-block" : ""}`}
+                        >
+                          <div
+                            className="acc-btn"
+                            onClick={() => toggleFAQ(index)}
+                          >
+                            <h5>{faq.question}</h5>
+                            <span
+                              style={{
+                                width: "28px",
+                                height: "28px",
+                                borderRadius: "50%",
+                                backgroundColor: isOpen
+                                  ? "rgba(52, 211, 153, 0.2)"
+                                  : "rgba(255, 255, 255, 0.05)",
+                                color: isOpen ? "#34d399" : "#94a3b8",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                transition: "all 0.3s ease",
+                                transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+                                flexShrink: 0,
+                              }}
+                              aria-hidden="true"
+                            >
+                              <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                              </svg>
+                            </span>
+                          </div>
 
-                      <div
-                        className={`acc-content ${
-                          activeIndex === index ? "current" : ""
-                        }`}
-                        style={{
-                          display:
-                            activeIndex === index ? "block" : "none",
-                        }}
-                      >
-                        <div className="text">
-                          <p>{faq.answer}</p>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                          <AnimatePresence>
+                            {isOpen && (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: "auto", opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.28, ease: "easeInOut" }}
+                                style={{ overflow: "hidden" }}
+                              >
+                                <div className="acc-content">
+                                  <div className="text">
+                                    <p>{faq.answer}</p>
+                                  </div>
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </div>
-            </div>
+            </motion.div>
 
           </div>
         </div>

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { motion } from "framer-motion";
+import CardSpotlight from "../AI/CardSpotlight";
 import "./nifty50FullChart.css";
 
 const API_BASE =
@@ -39,21 +41,35 @@ export default function Nifty50FullChart() {
     })
     .join(" ");
 
+  // Last data point coordinate for live beacon
+  const lastVal = data.history[data.history.length - 1];
+  const lastY = 100 - ((lastVal - min) / (max - min)) * 100;
+
   return (
-    
+    <section className="nifty-section" style={{ position: "relative" }}>
       <div className="auto-container">
         {/* Title */}
-        <div className="sec-title">
+        <motion.div
+          className="sec-title"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
           <h6>Market Overview</h6>
           <h2>NIFTY 50</h2>
-        </div>
+        </motion.div>
 
-        {/* Card */}
-        <div className="nifty-wrapper">
+        {/* Card with Spotlight Sheen */}
+        <CardSpotlight className="nifty-wrapper glowing-border-card" style={{ borderRadius: "20px" }}>
           {/* Header */}
           <div className="nifty-header">
-            <div className="nifty-main-price">
-              ₹{data.price.toLocaleString()}
+            <div className="nifty-main-price" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <span>₹{data.price.toLocaleString()}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "#94a3b8", fontWeight: 500 }}>
+                <span className="ai-live-dot" />
+                Live Feed
+              </span>
             </div>
 
             <div className="nifty-meta">
@@ -64,8 +80,8 @@ export default function Nifty50FullChart() {
             </div>
           </div>
 
-          {/* Chart */}
-          <div className="nifty-chart-wrapper">
+          {/* Chart with Glowing Gradient & Beacon */}
+          <div className="nifty-chart-wrapper" style={{ position: "relative" }}>
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
@@ -76,13 +92,17 @@ export default function Nifty50FullChart() {
                   <stop
                     offset="0%"
                     stopColor={isPositive ? "#00b386" : "#ef4444"}
-                    stopOpacity="0.35"
+                    stopOpacity="0.4"
                   />
-                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                  <stop
+                    offset="100%"
+                    stopColor={isPositive ? "#00b386" : "#ef4444"}
+                    stopOpacity="0"
+                  />
                 </linearGradient>
               </defs>
 
-              {/* Line */}
+              {/* Animated Line */}
               <polyline
                 fill="none"
                 stroke={isPositive ? "#00b386" : "#ef4444"}
@@ -96,10 +116,28 @@ export default function Nifty50FullChart() {
                 stroke="none"
                 points={`0,100 ${points} 100,100`}
               />
+
+              {/* Pulsing Live Beacon on Current Price */}
+              <circle
+                cx="100"
+                cy={lastY}
+                r="3.5"
+                fill={isPositive ? "#00b386" : "#ef4444"}
+                style={{ filter: "drop-shadow(0 0 4px #00b386)" }}
+              />
+              <circle
+                cx="100"
+                cy={lastY}
+                r="7"
+                fill="none"
+                stroke={isPositive ? "#00b386" : "#ef4444"}
+                strokeWidth="0.8"
+                opacity="0.75"
+              />
             </svg>
           </div>
-        </div>
+        </CardSpotlight>
       </div>
-    
+    </section>
   );
 }

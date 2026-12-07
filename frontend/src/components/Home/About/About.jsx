@@ -1,64 +1,86 @@
-import React from 'react'
+import React from 'react';
+import { motion } from 'framer-motion';
+import AnimatedCounter from '../../AI/AnimatedCounter';
+import CardSpotlight from '../../AI/CardSpotlight';
 
 function About() {
   return (
     <>
-      <section className="about-style-three">
+      <section className="about-style-three" style={{ position: 'relative' }}>
         <div
           className="bg-layer"
           style={{ backgroundImage: 'url(assets/images/background/about-bg.jpg)' }}
         />
-        <div className="auto-container">
+        <div className="auto-container" style={{ position: 'relative', zIndex: 2 }}>
           <div className="row align-items-center">
-            {/* LEFT SIDE FUNFACTS */}
+            {/* LEFT SIDE FUNFACTS WITH ANIMATED COUNTERS */}
             <div className="col-lg-6 col-md-12 col-sm-12 inner-column">
               <div className="inner-content">
-                <div className="funfact-block-one">
-                  <div className="inner-box">
+                {/* Block 1 */}
+                <motion.div
+                  className="funfact-block-one"
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                >
+                  <CardSpotlight className="inner-box glowing-border-card" style={{ borderRadius: '16px' }}>
                     <div className="icon-box">
                       <img src="assets/images/icons/icon-51.png" alt="" />
                     </div>
                     <h2>
-                      50<span>+</span>
+                      <AnimatedCounter end={50} suffix="+" duration={1800} />
                     </h2>
-                    <p>
-                       Analytical Indicators                      
-                    </p>
-                  </div>
-                </div>
+                    <p>Analytical Indicators</p>
+                  </CardSpotlight>
+                </motion.div>
 
-                <div className="funfact-block-one">
-                  <div className="inner-box">
+                {/* Block 2 */}
+                <motion.div
+                  className="funfact-block-one"
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                >
+                  <CardSpotlight className="inner-box glowing-border-card" style={{ borderRadius: '16px' }}>
                     <div className="icon-box">
                       <img src="assets/images/icons/icon-52.png" alt="" />
                     </div>
                     <h2>
-                      10,000<span>+</span>
+                      <AnimatedCounter end={10000} suffix="+" duration={2000} />
                     </h2>
-                    <p>
-                      Market Scenarios
-                    </p>
-                  </div>
-                </div>
+                    <p>Market Scenarios</p>
+                  </CardSpotlight>
+                </motion.div>
 
-                <div className="funfact-block-one">
-                  <div className="inner-box">
+                {/* Block 3 */}
+                <motion.div
+                  className="funfact-block-one"
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: 0.3 }}
+                >
+                  <CardSpotlight className="inner-box glowing-border-card" style={{ borderRadius: '16px' }}>
                     <div className="icon-box">
                       <img src="assets/images/icons/icon-53.png" alt="" />
                     </div>
-                    <h2>
-                      24/7
-                    </h2>
-                    <p>
-                      Goal Tracking
-                    </p>
-                  </div>
-                </div>
+                    <h2>24/7</h2>
+                    <p>Goal Tracking</p>
+                  </CardSpotlight>
+                </motion.div>
               </div>
             </div>
 
             {/* RIGHT SIDE CONTENT */}
-            <div className="col-lg-6 col-md-12 col-sm-12 content-column">
+            <motion.div
+              className="col-lg-6 col-md-12 col-sm-12 content-column"
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
               <div className="content-box">
                 <div className="sec-title light">
                   <h6>About Foliomax</h6>
@@ -132,7 +154,7 @@ function About() {
 
                 </div>
               </div>
-            </div>
+            </motion.div>
 
           </div>
         </div>
@@ -141,4 +163,4 @@ function About() {
   );
 }
 
-export default About
+export default About;

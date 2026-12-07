@@ -1,67 +1,90 @@
-import React from 'react'
+import React from 'react';
+import { motion } from 'framer-motion';
+import AiParticleCanvas from '../../AI/AiParticleCanvas';
+import AiPromptConsole from '../../AI/AiPromptConsole';
+import AnimatedCounter from '../../AI/AnimatedCounter';
 
 function Banner() {
   return (
     <>
-    <section className="banner-style-four">
-  <div className="pattern-layer">
-    <div className="pattern-1" style={{backgroundImage: 'url(assets/images/shape/shape-23.png)'}} />
-    <div className="pattern-2" style={{backgroundImage: 'url(assets/images/shape/shape-24.png)'}} />
-  </div>
-  <div className="outer-container">
-    <div className="inner-box">
-      <div className="content-box">
-        {/* <div className="video-btn">
-          <a href="https://www.youtube.com/watch?v=nfP5N9Yc72A&t=28s" className="lightbox-image" data-caption><i className="flaticon-play-buttton" /></a>
-        </div> */}
-        <h2>Market Data Made Visual.<br/> Investment Decisions Made Simple. </h2>
-        
-        <p>Foliomax is a premier financial insights platform that bridges the gap between complex data and confident decisions.<br/>By transforming real-time NSE market information into intuitive visuals, we help you track trends and analyze stocks with total clarity.From projecting wealth via smart calculators to managing long-term goals, we provide the data-driven edge you need to succeed.
-</p>
-        <div className="list-inner">
-          <div className="shape" style={{backgroundImage: 'url(assets/images/shape/shape-22.png)'}} />
-          <ul className="list-style-two clearfix">
-  <li>Portfolio Performance Tracking</li>
-  <li>Risk & Volatility Assessment</li>
-</ul>
+      <section className="banner-style-four banner-minimal-hero" style={{ position: 'relative', overflow: 'hidden' }}>
+        {/* Minimal Neural Particle Backdrop */}
+        <AiParticleCanvas particleCount={25} maxDistance={90} speed={0.2} opacity={0.3} />
 
-        </div>
-        {/* <div className="btn-box"><a href="" className="theme-btn btn-two"><span>Start Trading</span></a></div> */}
-      </div>
-      <div className="image-box">
-        <figure className="image"><img src="assets/images/mockup-2.png" alt /></figure>
-        <div className="image-content">
-          <h6>Last Year Winnig Ratio</h6>
-          <h3>84.65%</h3>
-          <p><i className="flaticon-right-up" />+6.39%</p>
-          <div className="bar"><img src="assets/images/icons/bar-3.png" alt /></div>
-        </div>
-        <div className="market-comparison">
-          <h6>Market Comparison</h6>
-          <figure className="chart"><img src="assets/images/icons/chart-1.png" alt /></figure>
-          <ul className="list-item">
-            <li>Option 1</li>
-            <li>Option 2</li>
-          </ul>
-          <h5>Value</h5>
-          <h3>$42,4670</h3>
-        </div>
-      </div>
-    </div>
-    <div className="rating-box centred">
-      <div className="inner">
-        <div className="icon-box"><img src="assets/images/icons/icon-46.png" alt /></div>
-        <h3>Trustpilot</h3>
-        <h5><i className="flaticon-rate-star-button" /><i className="flaticon-rate-star-button" />Best Rated<i className="flaticon-rate-star-button" /><i className="flaticon-rate-star-button" /></h5>
-        <p>from 1.5 million traders</p>
-        <span>4.9/5</span>
-      </div>
-    </div>
-  </div>
-</section>
+        {/* Soft Ambient Radial Light */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '5%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '750px',
+            height: '320px',
+            background: 'radial-gradient(ellipse at center, rgba(16, 185, 129, 0.12) 0%, rgba(50, 78, 49, 0.05) 50%, transparent 75%)',
+            filter: 'blur(80px)',
+            pointerEvents: 'none',
+            zIndex: 1,
+          }}
+        />
 
+        <div className="auto-container" style={{ position: 'relative', zIndex: 3 }}>
+          <motion.div
+            className="hero-minimal-content centred"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {/* Live Indicator Pill */}
+            <div className="hero-status-pill">
+              <span className="ai-live-dot" />
+              <span>Real-Time NSE Market Intelligence</span>
+            </div>
+
+            {/* Headline (100% Original Content) */}
+            <h1 className="hero-minimal-title">
+              Market Data Made Visual.<br />
+              <span className="highlight-text">Investment Decisions Made Simple.</span>
+            </h1>
+
+            {/* Paragraph (100% Original Content) */}
+            <p className="hero-minimal-desc">
+              Foliomax is a premier financial insights platform that bridges the gap between complex data and confident decisions.<br />
+              By transforming real-time NSE market information into intuitive visuals, we help you track trends and analyze stocks with total clarity.
+              From projecting wealth via smart calculators to managing long-term goals, we provide the data-driven edge you need to succeed.
+            </p>
+
+            {/* Minimalist AI Prompt Console */}
+            <AiPromptConsole />
+
+            {/* Highlights & Proof Metrics Bar (Preserves Original Bullets, Winning Ratio & Trustpilot) */}
+            <div className="hero-proof-bar">
+              <div className="hero-proof-item">
+                <span className="hero-proof-check">✓</span>
+                <span>Portfolio Performance Tracking</span>
+              </div>
+
+              <div className="hero-proof-item">
+                <span className="hero-proof-check">✓</span>
+                <span>Risk & Volatility Assessment</span>
+              </div>
+
+              <div className="hero-proof-item">
+                <span className="hero-proof-star">★</span>
+                <span>Trustpilot <strong>4.9/5</strong> Best Rated (1.5M+ Traders)</span>
+              </div>
+
+              <div className="hero-proof-item">
+                <span className="hero-proof-stat">
+                  <AnimatedCounter end={84.65} decimals={2} suffix="%" duration={1800} />
+                </span>
+                <span>Winning Ratio (+6.39%)</span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
     </>
-  )
+  );
 }
 
-export default Banner
+export default Banner;
