@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
-import { FiEye, FiEyeOff } from "react-icons/fi"; // ✅ added
+import PasswordField from "./PasswordField";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -14,7 +14,6 @@ const Login = () => {
   const [keepLoggedIn, setKeepLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false); // ✅ added
   const [message, setMessage] = useState(null);
   const [resending, setResending] = useState(false);
 
@@ -73,17 +72,20 @@ const Login = () => {
         }
       );
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       setLoading(false);
 
       if (!res.ok || !data.ok) {
         const needsVerification =
-          res.status === 403 && /verify email/i.test(data.error || "");
+          res.status === 403 &&
+          (data.code === "EMAIL_NOT_VERIFIED" || /verify (your )?email/i.test(data.error || ""));
+        const needsSignup =
+          res.status === 404 || data.code === "ACCOUNT_NOT_FOUND";
 
         return setMessage({
           type: "error",
-          text: data.error || "Invalid credentials",
-          action: needsVerification ? "resend" : undefined,
+          text: data.error || "Login failed. Please check your credentials.",
+          action: needsVerification ? "resend" : needsSignup ? "signup" : undefined,
         });
       }
 
@@ -311,6 +313,17 @@ const Login = () => {
                     </button>
                   </div>
                 )}
+                {message.action === "signup" && (
+                  <div>
+                    <button
+                      type="button"
+                      className="h-resend-btn"
+                      onClick={() => navigate("/signup")}
+                    >
+                      Create an account
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -332,26 +345,13 @@ const Login = () => {
               {/* ✅ PASSWORD WITH ICON */}
               {!isOtpMode && (
                 <div className="h-field">
-                  <label>Password*</label>
-
-                  <div className="h-password-wrapper">
-                    <input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      value={form.password}
-                      onChange={handleChange}
-                      required
-                    />
-
-                    <span
-                      className="h-eye-icon"
-                      onClick={() =>
-                        setShowPassword((prev) => !prev)
-                      }
-                    >
-                      {showPassword ? <FiEyeOff /> : <FiEye />}
-                    </span>
-                  </div>
+                  <label htmlFor="password">Password*</label>
+                  <PasswordField
+                    id="password"
+                    value={form.password}
+                    onChange={handleChange}
+                    required
+                  />
                 </div>
               )}
 

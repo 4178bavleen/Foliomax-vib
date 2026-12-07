@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast'
 import Header from '../components/Home/Header/Header'
 import Footer from '../components/Home/Footer/Footer'
 import CTA from '../components/Home/CTA/CTA'
+import WebsiteSubscriptionBar from '../components/Subscription/WebsiteSubscriptionBar'
 
 export default function MainLayout() {
   return (
@@ -23,7 +24,8 @@ export default function MainLayout() {
       />
 
       <Header />
-      
+      <WebsiteSubscriptionBar />
+
       <main>
         <Outlet /> 
       </main>

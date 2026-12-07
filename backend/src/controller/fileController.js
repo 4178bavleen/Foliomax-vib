@@ -354,7 +354,16 @@ exports.uploadExcel = async (req, res) => {
         };
       } catch (driveErr) {
         console.error('Google Drive metadata fetch failed:', driveErr);
-        return res.status(400).json({ ok: false, message: 'Failed to access Google Drive file. Check permissions.' });
+        const saEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+        const shareHint = saEmail
+          ? ` Share the file (Viewer) with ${saEmail}.`
+          : ' Ensure the file is shared with the service account.';
+        const statusCode = driveErr?.code || driveErr?.status;
+        const detail =
+          statusCode === 404
+            ? `Google Drive file not found or not shared with the service account.${shareHint}`
+            : `Failed to access Google Drive file.${shareHint}`;
+        return res.status(400).json({ ok: false, message: detail });
       }
     } else {
       // Traditional file upload

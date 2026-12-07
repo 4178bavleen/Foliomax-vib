@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./Login.css"; // reuse same styling
 import { useNavigate, useSearchParams } from "react-router-dom";
+import PasswordField from "./PasswordField";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
@@ -148,9 +149,8 @@ const ResetPassword = () => {
 
               <div className="h-field">
                 <label htmlFor="password">New Password*</label>
-                <input
+                <PasswordField
                   id="password"
-                  type="password"
                   placeholder="Min. 8 characters"
                   required
                   value={password}
@@ -160,9 +160,8 @@ const ResetPassword = () => {
 
               <div className="h-field">
                 <label htmlFor="confirmPassword">Confirm New Password*</label>
-                <input
+                <PasswordField
                   id="confirmPassword"
-                  type="password"
                   placeholder="Re-enter new password"
                   required
                   value={confirmPassword}

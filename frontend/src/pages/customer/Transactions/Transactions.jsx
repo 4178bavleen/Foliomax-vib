@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./Transaction.css";
-const API = import.meta.env.VITE_API_BASE || "http://localhost:4000";
+import { getToken } from "../../../utils/auth";
+const API = import.meta.env.VITE_API_BASE || "http://localhost:3010";
 
 const Transaction = () => {
   const [data, setData] = useState([]);
@@ -12,7 +13,7 @@ const Transaction = () => {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  const token = sessionStorage.getItem("foliomax_accessToken");
+  const token = getToken();
 
   useEffect(() => {
     fetchTransactions();
@@ -58,8 +59,10 @@ const Transaction = () => {
       case "SUCCESS":
         return "status success";
       case "FAILED":
+      case "REJECTED":
         return "status failed";
       case "CREATED":
+      case "PENDING_VERIFICATION":
         return "status pending";
       default:
         return "status";
@@ -92,32 +95,41 @@ const Transaction = () => {
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Product</th>
+                <th>Plan / Product</th>
                 <th>Amount</th>
                 <th>Status</th>
                 <th>Method</th>
-                <th>Paid At</th>
-                <th>Order ID</th>
+                <th>Date</th>
+                <th>UTR / Reference</th>
               </tr>
             </thead>
             <tbody>
               {data.map((tx) => (
                 <tr key={tx.id}>
                   <td>{tx.id}</td>
-                  <td>{tx.pdfTitle}</td>
+                  <td>{tx.planName || tx.pdfTitle || "Subscription"}</td>
                   <td className="amount">
                     ₹ {tx.amount} {tx.currency}
                   </td>
                   <td>
                     <span className={statusColor(tx.status)}>
-                      {tx.status}
+                      {tx.status === "PENDING_VERIFICATION"
+                        ? "PENDING VERIFICATION"
+                        : tx.status}
                     </span>
+                    {tx.status === "REJECTED" && tx.rejectionReason && (
+                      <div style={{ fontSize: "11px", color: "#b91c1c", marginTop: "4px" }}>
+                        {tx.rejectionReason}
+                      </div>
+                    )}
                   </td>
                   <td>
                     <span className="method">{tx.method}</span>
                   </td>
-                  <td>{formatDate(tx.paidAt)}</td>
-                  <td className="order-id">{tx.razorpayOrderId}</td>
+                  <td>{formatDate(tx.paidAt || tx.submittedAt || tx.createdAt)}</td>
+                  <td className="order-id">
+                    {tx.utrNumber ? `UTR: ${tx.utrNumber}` : tx.referenceId || "-"}
+                  </td>
                 </tr>
               ))}
             </tbody>

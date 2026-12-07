@@ -79,3 +79,31 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.profile-password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.profile-password-wrapper input {
+  width: 100%;
+  padding-right: 42px;
+}
+
+.profile-eye-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 18px;
+  color: #6b7280;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.profile-eye-btn:hover {
+  color: #111827;
+}

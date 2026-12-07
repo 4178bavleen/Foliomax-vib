@@ -42,6 +42,7 @@ import AllInsights from "./pages/ETF&Mutual/AllInsights.jsx";
 import PdfUploadPage from "./pages/PdfUpload/PdfUpload.js";
 import PptUploadPage from "./pages/PptUpload/PptUpload";
 import Subscriptions from "./pages/Subscription/Subscriptions.jsx";
+import UpiPayments from "./pages/Subscription/UpiPayments.jsx";
 import PdfUploadSubscriptionPage from "./pages/Subscription/PdfUploadSubscriptionPage.jsx";
 import CourseUpload from "./pages/Subscription/CourseUpload.jsx";
 
@@ -85,6 +86,7 @@ export default function App() {
             <Route path="/add-faq" element={<Faq/>}/>
 
             <Route path="/subscriptions" element={<Subscriptions/>}/>
+            <Route path="/subscription-payments" element={<UpiPayments/>}/>
             <Route path="/subs-pdf-upload" element={<PdfUploadSubscriptionPage/>}/>
             <Route path="/subs-ppt-upload" element={<PptUploadPage defaultPage="subscription" fixedPage={true} />} />
             <Route path="/course-upload" element={<CourseUpload/>}/>

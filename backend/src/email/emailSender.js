@@ -17,7 +17,10 @@ exports.sendEmail = async (to, subject, templateName, variables = {}) => {
     }
 
     // ✅ Inject logo here
-    variables.logoUrl = `${process.env.API_URL}/public/logo/updated-logo.png`;
+    const apiBase = (
+      process.env.API_URL || `http://localhost:${process.env.PORT || 4000}`
+    ).replace(/\/+$/, "");
+    variables.logoUrl = `${apiBase}/public/logo/updated-logo.png`;
 
     let html = fs.readFileSync(filePath, "utf8");
 

@@ -56,6 +56,7 @@ async function getFileMetadata(fileId) {
   const res = await drive.files.get({
     fileId,
     fields: 'id,name,mimeType,modifiedTime,size',
+    supportsAllDrives: true,
   });
   return res.data;
 }

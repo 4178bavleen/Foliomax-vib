@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
+import PasswordField from "./PasswordField";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -250,9 +251,8 @@ const Signup = () => {
 
               <div className="h-field">
                 <label htmlFor="password">Password*</label>
-                <input
+                <PasswordField
                   id="password"
-                  type="password"
                   placeholder="Min. 8 characters"
                   required
                   onChange={handleChange}
@@ -261,9 +261,8 @@ const Signup = () => {
 
               <div className="h-field">
                 <label htmlFor="confirmPassword">Confirm Password*</label>
-                <input
+                <PasswordField
                   id="confirmPassword"
-                  type="password"
                   placeholder="Re-enter your password"
                   required
                   onChange={handleChange}

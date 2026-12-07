@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" style="margin:0;padding:0;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscription Renewal Reminder - FolioMax</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #f4f6fb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #1f2937;
+  }
+  .wrapper {
+    width: 100%;
+    padding: 30px 0;
+  }
+  .container {
+    max-width: 600px;
+    margin: auto;
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+  }
+  .header {
+    text-align: center;
+    padding: 28px 20px 14px;
+    border-bottom: 1px solid #eef1f6;
+  }
+  .logo img {
+    width: 120px;
+  }
+  .title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 14px 0 4px;
+    color: #111827;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #6b7280;
+  }
+  .content {
+    padding: 28px;
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+  .summary-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 20px 0;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  .days-pill {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+  .button {
+    text-align: center;
+    margin: 26px 0;
+  }
+  .button a {
+    background: #324e31;
+    color: #ffffff !important;
+    padding: 13px 32px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    display: inline-block;
+  }
+  .secondary-link {
+    text-align: center;
+    font-size: 13px;
+    color: #6b7280;
+  }
+  .secondary-link a {
+    color: #2563eb;
+    text-decoration: none;
+  }
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: #9ca3af;
+    border-top: 1px solid #eef1f6;
+  }
+</style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="container">
+      <div class="header">
+        <div class="logo">
+          <img src="{{logoUrl}}" alt="FolioMax" />
+        </div>
+        <h1 class="title">Subscription Renewal Reminder</h1>
+        <p class="subtitle">Keep your uninterrupted access to FolioMax insights & courses</p>
+      </div>
+
+      <div class="content">
+        <p>Hi <strong>{{name}}</strong>,</p>
+        <p>{{statusMessage}}</p>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>Current Plan:</span>
+            <strong>{{planName}}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Days Remaining:</span>
+            <span class="days-pill">{{daysLeftLabel}}</span>
+          </div>
+          <div class="summary-row">
+            <span>Valid Until:</span>
+            <strong>{{expiryDate}}</strong>
+          </div>
+        </div>
+
+        <p>Renewing early seamlessly extends your existing validity—you won't lose a single day from your current plan.</p>
+
+        <div class="button">
+          <a href="{{renewLink}}">Renew Subscription Now</a>
+        </div>
+
+        <p class="secondary-link">
+          You can also check your days remaining anytime in your
+          <a href="{{portalLink}}">Customer Portal</a>.
+        </p>
+      </div>
+
+      <div class="footer">
+        &copy; {{year}} FolioMax. All rights reserved.<br />
+        <a href="{{privacyLink}}">Privacy Policy</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

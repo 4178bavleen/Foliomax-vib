@@ -90,6 +90,7 @@ const navItems: NavItem[] = [
     name:"Subscription",
     subItems: [
       {name:"Subscription Plans",path:"/subscriptions"},
+      {name:"UPI Payments",path:"/subscription-payments"},
       {name:"PDF Upload", path:"/subs-pdf-upload"},
       {name:"PPT Upload", path: "/subs-ppt-upload"},
       {name:"Excel Upload", path:"/excel-upload"},

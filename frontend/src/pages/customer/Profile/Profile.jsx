@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { updateProfile, getProfile, uploadProfileImage } from "../../../api/profileApi";
 import { toast } from "react-toastify";
 import "./Profile.css";
+import PasswordField from "../auth/PasswordField";
 
 const BASE_URL = import.meta.env.VITE_API_BASE;
 
@@ -147,9 +148,11 @@ const Profile = () => {
           </div>
 
           <div className="field">
-            <label>New Password (optional)</label>
-            <input
-              type="password"
+            <label htmlFor="profile-new-password">New Password (optional)</label>
+            <PasswordField
+              id="profile-new-password"
+              wrapperClassName="profile-password-wrapper"
+              buttonClassName="profile-eye-btn"
               placeholder="Leave empty if not changing"
               value={user.password}
               onChange={(e) => setUser({ ...user, password: e.target.value })}

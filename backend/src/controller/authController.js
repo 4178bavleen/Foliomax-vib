@@ -286,13 +286,32 @@ exports.resendVerification = async (req, res) => {
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = String(email || "").trim().toLowerCase();
 
-    const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
-    if (!user) return res.status(401).json({ error: "Invalid credentials" });
-    if (!user.emailVerified) return res.status(403).json({ error: "Verify email first" });
+    const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    if (!user) {
+      return res.status(404).json({
+        ok: false,
+        code: "ACCOUNT_NOT_FOUND",
+        error: "No account found with this email address. Please sign up first."
+      });
+    }
+    if (!user.emailVerified) {
+      return res.status(403).json({
+        ok: false,
+        code: "EMAIL_NOT_VERIFIED",
+        error: "Your email is not verified yet. Please verify your email address before signing in."
+      });
+    }
 
     const match = await bcrypt.compare(password, user.passwordHash);
-    if (!match) return res.status(401).json({ error: "Invalid credentials" });
+    if (!match) {
+      return res.status(401).json({
+        ok: false,
+        code: "INVALID_PASSWORD",
+        error: "Incorrect password. Please check your password and try again."
+      });
+    }
 
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken(user);
@@ -488,7 +507,7 @@ exports.sendOtp = async (req, res) => {
       return res.status(400).json({ ok: false, error: "Email required" });
     }
 
-    const normalizedEmail = email.toLowerCase();
+    const normalizedEmail = String(email).trim().toLowerCase();
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -504,11 +523,19 @@ exports.sendOtp = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(404).json({ ok: false, error: "User not found" });
+      return res.status(404).json({
+        ok: false,
+        code: "ACCOUNT_NOT_FOUND",
+        error: "No account found with this email address. Please sign up first.",
+      });
     }
 
     if (!user.emailVerified) {
-      return res.status(403).json({ ok: false, error: "Verify email first" });
+      return res.status(403).json({
+        ok: false,
+        code: "EMAIL_NOT_VERIFIED",
+        error: "Your email is not verified yet. Please verify your email address before requesting an OTP.",
+      });
     }
 
     await prisma.user.update({
@@ -558,16 +585,32 @@ exports.verifyOtp = async (req, res) => {
     }
 
     const user = await prisma.user.findUnique({
-      where: { email: email.toLowerCase() },
+      where: { email: String(email).trim().toLowerCase() },
     });
 
-    if (!user || !user.otp) {
-      return res.status(400).json({ ok: false, error: "Invalid request" });
+    if (!user) {
+      return res.status(404).json({
+        ok: false,
+        code: "ACCOUNT_NOT_FOUND",
+        error: "No account found with this email address. Please sign up first.",
+      });
+    }
+
+    if (!user.otp) {
+      return res.status(400).json({
+        ok: false,
+        code: "OTP_NOT_REQUESTED",
+        error: "No active OTP found for this account. Please request a new OTP.",
+      });
     }
 
     // 🚫 Too many attempts
     if (user.otpAttempts >= 5) {
-      return res.status(429).json({ ok: false, error: "Too many attempts. Try later." });
+      return res.status(429).json({
+        ok: false,
+        code: "OTP_TOO_MANY_ATTEMPTS",
+        error: "Too many incorrect OTP attempts. Please request a new OTP or try again later.",
+      });
     }
 
     const cleanOtp = otp.toString().trim();
@@ -578,18 +621,31 @@ exports.verifyOtp = async (req, res) => {
       .digest("hex");
 
     if (user.otp !== hashedOtp) {
+      const nextAttempts = user.otpAttempts + 1;
       await prisma.user.update({
         where: { id: user.id },
         data: {
-          otpAttempts: user.otpAttempts + 1,
+          otpAttempts: nextAttempts,
         },
       });
 
-      return res.status(400).json({ ok: false, error: "Invalid OTP" });
+      const remaining = Math.max(0, 5 - nextAttempts);
+      return res.status(400).json({
+        ok: false,
+        code: "INVALID_OTP",
+        error:
+          remaining > 0
+            ? `Incorrect OTP. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`
+            : "Incorrect OTP. Too many failed attempts, please request a new OTP.",
+      });
     }
 
     if (new Date() > user.otpExpiry) {
-      return res.status(400).json({ ok: false, error: "OTP expired" });
+      return res.status(400).json({
+        ok: false,
+        code: "OTP_EXPIRED",
+        error: "Your OTP has expired. Please request a new OTP.",
+      });
     }
 
     // ✅ Clear OTP

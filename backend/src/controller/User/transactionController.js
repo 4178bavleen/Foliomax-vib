@@ -62,9 +62,16 @@ exports.getMyTransactions = async (req, res) => {
               originalName: true,
             },
           },
+          subscriptionplan: {
+            select: {
+              id: true,
+              name: true,
+              duration: true,
+            },
+          },
         },
         orderBy: {
-          createdAt: "asc",
+          createdAt: "desc",
         },
         skip,
         take: limit,
@@ -89,7 +96,10 @@ exports.getMyTransactions = async (req, res) => {
     const formatted = transactions.map((tx) => ({
       id: tx.id,
       pdfId: tx.pdfId,
-      pdfTitle: tx.pdf?.title || tx.pdf?.originalName || "N/A",
+      pdfTitle: tx.pdf?.title || tx.pdf?.originalName || null,
+      planName: tx.subscriptionplan?.name || null,
+      planDuration: tx.subscriptionplan?.duration || null,
+      type: tx.planId ? "SUBSCRIPTION" : "PDF",
 
       amount: tx.amount / 100, // paisa → INR
       currency: tx.currency,
@@ -97,9 +107,11 @@ exports.getMyTransactions = async (req, res) => {
       status: tx.status,
       method: tx.method,
 
-      razorpayOrderId: tx.razorpayOrderId,
-      razorpayPaymentId: tx.razorpayPaymentId,
-
+      referenceId: tx.referenceId,
+      utrNumber: tx.utrNumber,
+      rejectionReason: tx.rejectionReason,
+      submittedAt: tx.submittedAt,
+      verifiedAt: tx.verifiedAt,
       paidAt: tx.paidAt,
       createdAt: tx.createdAt,
 

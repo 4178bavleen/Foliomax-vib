@@ -3,41 +3,22 @@ const router = express.Router();
 const paymentController = require("../controller/paymentController");
 const { authMiddleware } = require("../middlewares/authMiddleware");
 
-/* =========================================
-   1️⃣ Create Order (Protected)
-========================================= */
 router.post(
-  "/create-order",
+  "/upi/initiate",
   authMiddleware,
-  paymentController.createOrder
+  paymentController.initiateUpiPayment
 );
 
-/* =========================================
-   2️⃣ Verify Payment (Protected)
-========================================= */
 router.post(
-  "/verify",
+  "/upi/submit-utr",
   authMiddleware,
-  paymentController.verifyPayment
+  paymentController.submitUtr
 );
 
-
-/* =========================================
-   NEW: SUBSCRIPTION STATUS
-========================================= */
 router.get(
   "/subscription-status",
   authMiddleware,
   paymentController.getSubscriptionStatus
-);
-
-/* =========================================
-   3️⃣ Razorpay Webhook (NO AUTH)
-========================================= */
-router.post(
-  "/webhook",
-  express.raw({ type: "application/json" }),
-  paymentController.razorpayWebhook
 );
 
 module.exports = router;

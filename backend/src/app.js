@@ -157,6 +157,7 @@ app.use('/foliomax/files', wordRoutes);
 app.use('/foliomax/admin', faqCategoryRoutes ,faqRoutes);
 app.use('/foliomax', faqCategoryRoutes ,faqRoutes);
 app.use("/foliomax/payment", paymentRoutes);
+app.use("/foliomax/admin/payments", require("./routes/Admin/Payments/adminPaymentRoutes"));
 
 app.use("/foliomax/admin/subscription", require("./routes/Admin/Subscriptions/subscriptionRoutes"));
 app.use("/foliomax/subscription", require("./routes/Admin/Subscriptions/subscriptionRoutes"));
@@ -244,8 +245,11 @@ app.get("/", (req, res) => {
 });
 
 
+const { startSubscriptionReminderJob } = require("./services/subscriptionReminderService");
+
 const PORT = process.env.PORT || 4000;
 
 app.listen(PORT, () => {
   console.log(` FolioMax backend running on http://localhost:${PORT}`);
+  startSubscriptionReminderJob();
 });

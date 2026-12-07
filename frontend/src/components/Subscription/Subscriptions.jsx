@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./Subscription.css";
+import UpiPaymentModal from "./UpiPaymentModal";
+import { getToken as getAuthToken } from "../../utils/auth";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://api.foliomax.in";
 
@@ -17,9 +19,12 @@ function Subscriptions() {
 
   const [loading, setLoading] = useState(true);
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [subscriptionInfo, setSubscriptionInfo] = useState(null);
 
   const navigate = useNavigate();
   const location = useLocation();
+
+  const getToken = getAuthToken;
 
   useEffect(() => {
     fetchSubscriptions();
@@ -31,13 +36,14 @@ function Subscriptions() {
   }, []);
 
   /* ===============================
-     AUTO OPEN MODAL AFTER LOGIN
+     AUTO OPEN MODAL AFTER LOGIN OR ?renew=true
   =============================== */
   useEffect(() => {
-    const token = sessionStorage.getItem("foliomax_accessToken");
+    const token = getToken();
     const redirectPath = localStorage.getItem("redirectAfterLogin");
+    const params = new URLSearchParams(location.search);
 
-    if (token && redirectPath === "/subscription") {
+    if (token && (redirectPath === "/subscription" || params.get("renew") === "true")) {
       setShowPlans(true);
     }
   }, [location]);
@@ -64,7 +70,7 @@ function Subscriptions() {
   =============================== */
   const fetchSubscriptionStatus = async () => {
     try {
-      const token = sessionStorage.getItem("foliomax_accessToken");
+      const token = getToken();
       if (!token) return;
 
       const res = await fetch(
@@ -75,7 +81,10 @@ function Subscriptions() {
       );
 
       const data = await res.json();
-      if (data.ok) setIsSubscribed(data.active);
+      if (data.ok) {
+        setIsSubscribed(data.active);
+        setSubscriptionInfo(data);
+      }
     } catch {
       // status check is best-effort
     }
@@ -246,7 +255,7 @@ function Subscriptions() {
      SUBSCRIBE CLICK
   =============================== */
   const handleSubscribeClick = () => {
-    const token = sessionStorage.getItem("foliomax_accessToken");
+    const token = getToken();
 
     if (!token) {
       toast.error("Please login first");
@@ -255,95 +264,11 @@ function Subscriptions() {
       return;
     }
 
-    setShowPlans(true);
-  };
-
-  /* ===============================
-     PAYMENT
-  =============================== */
-  const handlePayment = async () => {
-    try {
-      const token = sessionStorage.getItem("foliomax_accessToken");
-
-      if (!token) {
-        toast.error("Login required");
-        navigate("/login");
-        return;
-      }
-
-      if (!selectedPlan) {
-        toast.error("Select a plan");
-        return;
-      }
-
-      const res = await fetch(`${API_BASE}/foliomax/payment/create-order`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          planId: selectedPlan.id,
-          type: "subscription",
-        }),
-      });
-
-      const order = await res.json();
-
-      if (!res.ok || !order?.id) {
-        toast.error(order?.error || order?.detail || "Failed to create payment order");
-        return;
-      }
-
-      const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY,
-        amount: order.amount,
-        currency: order.currency || "INR",
-        name: "FolioMax",
-        description: selectedPlan.name,
-        order_id: order.id,
-
-        handler: async (response) => {
-          try {
-            const verifyRes = await fetch(
-              `${API_BASE}/foliomax/payment/verify`,
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                  ...response,
-                  planId: selectedPlan.id,
-                }),
-              }
-            );
-
-            const verifyData = await verifyRes.json();
-
-            if (verifyRes.ok && verifyData.success) {
-              toast.success("Subscription Activated 🎉");
-              setIsSubscribed(true);
-              setShowPlans(false);
-              fetchSubscriptionStatus();
-            } else {
-              toast.error(verifyData.error || "Payment verification failed");
-            }
-          } catch (verifyErr) {
-            console.error("Verification error:", verifyErr);
-            toast.error("Payment verification failed");
-          }
-        },
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.open();
-
-    } catch (err) {
-      console.error("Payment error:", err);
-      toast.error("Payment error");
+    if (subscriptionInfo?.planId && plans.length > 0) {
+      const current = plans.find((p) => p.id === subscriptionInfo.planId);
+      if (current) setSelectedPlan(current);
     }
+    setShowPlans(true);
   };
 
   /* ===============================
@@ -389,6 +314,112 @@ function Subscriptions() {
   return (
     <section className="service-section">
       <div className="auto-container">
+        {subscriptionInfo && (
+          <div
+            style={{
+              marginBottom: "28px",
+              padding: "18px 24px",
+              borderRadius: "14px",
+              border: subscriptionInfo.active
+                ? subscriptionInfo.isExpiringSoon
+                  ? "2px solid #f59e0b"
+                  : "2px solid #324e31"
+                : "2px solid #ef4444",
+              background: subscriptionInfo.active
+                ? subscriptionInfo.isExpiringSoon
+                  ? "#fffbeb"
+                  : "#f0fdf4"
+                : "#fef2f2",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "16px",
+              flexWrap: "wrap",
+            }}
+          >
+            <div style={{ flex: 1, minWidth: "240px" }}>
+              <strong style={{ fontSize: "17px", color: "#0f172a" }}>
+                {subscriptionInfo.active
+                  ? `${subscriptionInfo.planName || "Active Subscription"} • ${subscriptionInfo.daysLeft} ${
+                      subscriptionInfo.daysLeft === 1 ? "Day" : "Days"
+                    } Left`
+                  : subscriptionInfo.lastExpired
+                  ? `${subscriptionInfo.lastExpired.planName || "Subscription"} Expired`
+                  : "No Active Subscription"}
+              </strong>
+              <p style={{ margin: "4px 0 0", fontSize: "14px", color: "#475569" }}>
+                {subscriptionInfo.active
+                  ? `Valid until ${new Date(subscriptionInfo.expiry).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}. Renew early to extend your validity without losing remaining days.`
+                  : subscriptionInfo.pendingPayment
+                  ? `Payment submitted (UTR: ${subscriptionInfo.pendingPayment.utrNumber}) — awaiting admin verification.`
+                  : subscriptionInfo.latestRejected
+                  ? `Previous payment (UTR: ${subscriptionInfo.latestRejected.utrNumber}) was rejected: ${subscriptionInfo.latestRejected.rejectionReason || "Verification failed"}.`
+                  : "Pay via UPI and submit your UTR to unlock all premium content."}
+              </p>
+              {subscriptionInfo.active && subscriptionInfo.pendingPayment && (
+                <p style={{ margin: "6px 0 0", fontSize: "13px", color: "#b45309", fontWeight: 600 }}>
+                  Renewal payment pending verification (UTR: {subscriptionInfo.pendingPayment.utrNumber}).
+                </p>
+              )}
+              {subscriptionInfo.active && (
+                <div
+                  style={{
+                    height: "8px",
+                    background: "#e2e8f0",
+                    borderRadius: "999px",
+                    overflow: "hidden",
+                    marginTop: "10px",
+                    maxWidth: "360px",
+                  }}
+                >
+                  <div
+                    style={{
+                      height: "100%",
+                      width: `${Math.min(
+                        100,
+                        Math.max(
+                          2,
+                          Math.round(
+                            (subscriptionInfo.daysLeft /
+                              Math.max(
+                                1,
+                                subscriptionInfo.totalDays ||
+                                  (subscriptionInfo.planDuration || 3) * 30
+                              )) *
+                              100
+                          )
+                        )
+                      )}%`,
+                      background: subscriptionInfo.isExpiringSoon ? "#f59e0b" : "#324e31",
+                      borderRadius: "999px",
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="premium-btn cta"
+                onClick={handleSubscribeClick}
+              >
+                {subscriptionInfo.active ? "Renew / Extend Plan" : "Renew Subscription"}
+              </button>
+              <button
+                type="button"
+                className="premium-btn"
+                onClick={() => navigate("/customer")}
+              >
+                My Portal
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="row align-items-center">
 
           {loading && <p>Loading...</p>}
@@ -661,176 +692,18 @@ function Subscriptions() {
         </div>
       </div>
 
-     {showPlans && (
-  <div
-    style={{
-      position: "fixed",
-      top: 0,
-      left: 0,
-      width: "100%",
-      height: "100%",
-      background: "rgba(0,0,0,0.65)",
-      backdropFilter: "blur(8px)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 9999,
-      animation: "fadeIn 0.3s ease",
-    }}
-  >
-    <div
-      style={{
-        background: "#fff",
-        padding: "40px",
-        borderRadius: "16px",
-        width: "90%",
-        maxWidth: "950px",
-        position: "relative",
-        boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
-        animation: "scaleUp 0.3s ease",
-      }}
-    >
-      {/* CLOSE */}
-      <span
-        onClick={() => setShowPlans(false)}
-        style={{
-          position: "absolute",
-          top: "15px",
-          right: "20px",
-          cursor: "pointer",
-          fontSize: "22px",
-          fontWeight: "bold",
+      <UpiPaymentModal
+        isOpen={showPlans}
+        onClose={() => setShowPlans(false)}
+        plans={plans}
+        selectedPlan={selectedPlan}
+        onSelectPlan={setSelectedPlan}
+        subscriptionInfo={subscriptionInfo}
+        onSubmitted={() => {
+          toast.success("UTR submitted! Pending admin verification.");
+          fetchSubscriptionStatus();
         }}
-      >
-        ✕
-      </span>
-
-      {/* TITLE */}
-      <h2
-        style={{
-          textAlign: "center",
-          marginBottom: "10px",
-          fontWeight: "700",
-        }}
-      >
-        Unlock All Premium PDFs
-      </h2>
-
-      <p
-        style={{
-          textAlign: "center",
-          color: "#777",
-          marginBottom: "30px",
-        }}
-      >
-        Choose a plan and get unlimited access
-      </p>
-
-      {/* PLANS */}
-      <div className="row">
-        {plans.map((plan, index) => {
-          const isActive = selectedPlan?.id === plan.id;
-          const isPopular = index === 1; // middle plan
-
-          return (
-            <div key={plan.id} className="col-md-4">
-              <div
-                onClick={() => setSelectedPlan(plan)}
-                style={{
-                  border: isActive
-                    ? "2px solid #324e31"
-                    : "1px solid #e5e5e5",
-                  borderRadius: "12px",
-                  padding: "25px",
-                  cursor: "pointer",
-                  textAlign: "center",
-                  transition: "0.3s",
-                  transform: isActive ? "scale(1.05)" : "scale(1)",
-                  boxShadow: isActive
-                    ? "0 10px 30px rgba(0,0,0,0.1)"
-                    : "none",
-                  position: "relative",
-                  background: "#fff",
-                }}
-              >
-                {/* MOST POPULAR */}
-                {isPopular && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: "-10px",
-                      left: "50%",
-                      transform: "translateX(-50%)",
-                      background: "#324e31",
-                      color: "#fff",
-                      padding: "4px 10px",
-                      fontSize: "12px",
-                      borderRadius: "20px",
-                    }}
-                  >
-                    Most Popular
-                  </div>
-                )}
-
-                <h4 style={{ marginBottom: "10px" }}>{plan.name}</h4>
-
-                <h2 style={{ fontWeight: "700" }}>
-                  ₹{plan.price}
-                </h2>
-
-                <p style={{ color: "#777" }}>
-                  {plan.duration} months
-                </p>
-
-                {/* ACTIVE CHECK */}
-                {isActive && (
-                  <div
-                    style={{
-                      marginTop: "10px",
-                      color: "#324e31",
-                      fontWeight: "600",
-                    }}
-                  >
-                    ✔ Selected
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* BUTTON */}
-      <div style={{ textAlign: "center", marginTop: "30px" }}>
-        <button
-          className="premium-btn outline"
-          onClick={handlePayment}
-          style={{
-            padding: "12px 30px",
-            fontSize: "16px",
-            borderRadius: "8px",
-          }}
-        >
-          Continue Payment →
-        </button>
-      </div>
-    </div>
-
-    {/* ANIMATIONS */}
-    <style>
-      {`
-        @keyframes fadeIn {
-          from { opacity: 0 }
-          to { opacity: 1 }
-        }
-        @keyframes scaleUp {
-          from { transform: scale(0.9); opacity: 0 }
-          to { transform: scale(1); opacity: 1 }
-        }
-      `}
-    </style>
-  </div>
-)}
+      />
     </section>
   );
 }

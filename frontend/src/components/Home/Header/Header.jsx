@@ -1,5 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import NseTicker from "../../NseTicker";
+import {
+  useSubscriptionStatus,
+  formatShortDate,
+} from "../../../utils/useSubscriptionStatus";
 
 /* ========= SINGLE SOURCE OF TRUTH ========= */
 const NAV_ITEMS = [
@@ -32,6 +36,7 @@ const Header = () => {
   const [user, setUser] = useState(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const mobileMenuRef = useRef(null);
+  const { subscription } = useSubscriptionStatus();
 
   /* ========= AUTH CHECK ========= */
   useEffect(() => {
@@ -138,6 +143,91 @@ const renderDesktopMenu = () => (
   </ul>
 );
 
+  const renderSubscriptionPill = () => {
+    if (!subscription) return null;
+
+    if (subscription.active) {
+      const expiring = subscription.isExpiringSoon;
+      return (
+        <a
+          href="/subscription?renew=true"
+          title={`Valid until ${formatShortDate(subscription.expiry)} — click to renew`}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "5px 12px",
+            borderRadius: "999px",
+            fontSize: "12px",
+            fontWeight: 700,
+            textDecoration: "none",
+            background: expiring ? "#fef3c7" : "#ecfdf5",
+            color: expiring ? "#b45309" : "#047857",
+            border: expiring ? "1px solid #fcd34d" : "1px solid #6ee7b7",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <span>
+            {subscription.daysLeft}d left
+          </span>
+          <span style={{ opacity: 0.7 }}>•</span>
+          <span>Renew</span>
+        </a>
+      );
+    }
+
+    if (subscription.pendingPayment) {
+      return (
+        <a
+          href="/subscription"
+          title={`UTR ${subscription.pendingPayment.utrNumber} pending admin verification`}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "5px 12px",
+            borderRadius: "999px",
+            fontSize: "12px",
+            fontWeight: 700,
+            textDecoration: "none",
+            background: "#fef3c7",
+            color: "#b45309",
+            border: "1px solid #fcd34d",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <span>Pending Verification</span>
+        </a>
+      );
+    }
+
+    if (subscription.lastExpired) {
+      return (
+        <a
+          href="/subscription?renew=true"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "5px 12px",
+            borderRadius: "999px",
+            fontSize: "12px",
+            fontWeight: 700,
+            textDecoration: "none",
+            background: "#fef2f2",
+            color: "#b91c1c",
+            border: "1px solid #fca5a5",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <span>Expired • Renew</span>
+        </a>
+      );
+    }
+
+    return null;
+  };
+
   const renderAuthSection = () => {
     if (!user) {
       return (
@@ -148,82 +238,145 @@ const renderDesktopMenu = () => (
     }
 
     return (
-      <div
-        className="profile-dropdown"
-        style={{ position: "relative", cursor: "pointer" }}
-      >
+      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        {renderSubscriptionPill()}
+
         <div
-          onClick={() => setProfileOpen((prev) => !prev)}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-          }}
+          className="profile-dropdown"
+          style={{ position: "relative", cursor: "pointer" }}
         >
-          <img
-            src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
-              user.name || "User"
-            )}`}
-            alt="Profile"
-            style={{
-              width: "35px",
-              height: "35px",
-              borderRadius: "50%",
-            }}
-          />
-          <span style={{ fontWeight: 500 }}>
-            {user.name || "User"}
-          </span>
-        </div>
-
-        {profileOpen && (
           <div
-  style={{
-    position: "absolute",
-    top: "45px",
-    right: 0,
-    background: "#fff",
-    boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
-    borderRadius: "8px",
-    minWidth: "160px",
-    padding: "8px 0",
-    zIndex: 999,
-  }}
->
-  {/* DASHBOARD BUTTON */}
-  <button
-    onClick={() => (window.location.href = "/customer")}
-    style={{
-      width: "100%",
-      background: "transparent",
-      border: "none",
-      padding: "10px 15px",
-      textAlign: "left",
-      cursor: "pointer",
-      fontWeight: 500,
-    }}
-  >
-    Dashboard
-  </button>
+            onClick={() => setProfileOpen((prev) => !prev)}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+            }}
+          >
+            <img
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                user.name || "User"
+              )}`}
+              alt="Profile"
+              style={{
+                width: "35px",
+                height: "35px",
+                borderRadius: "50%",
+              }}
+            />
+            <span style={{ fontWeight: 500 }}>
+              {user.name || "User"}
+            </span>
+          </div>
 
-  {/* ✅ LOGOUT BUTTON */}
-  <button
-    onClick={handleLogout}
-    style={{
-      width: "100%",
-      background: "transparent",
-      border: "none",
-      padding: "10px 15px",
-      textAlign: "left",
-      cursor: "pointer",
-      color: "#ff4d4f",
-      fontWeight: 500,
-    }}
-  >
-    Logout
-  </button>
-</div>
-        )}
+          {profileOpen && (
+            <div
+              style={{
+                position: "absolute",
+                top: "45px",
+                right: 0,
+                background: "#fff",
+                boxShadow: "0 8px 24px rgba(0,0,0,0.14)",
+                borderRadius: "10px",
+                minWidth: "230px",
+                padding: "8px 0",
+                zIndex: 999,
+                color: "#0f172a",
+              }}
+            >
+              {subscription && (
+                <div
+                  style={{
+                    padding: "10px 15px",
+                    borderBottom: "1px solid #f1f5f9",
+                    marginBottom: "4px",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: "11px",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.04em",
+                      color: "#64748b",
+                      fontWeight: 700,
+                    }}
+                  >
+                    Subscription
+                  </div>
+                  {subscription.active ? (
+                    <>
+                      <div style={{ fontWeight: 700, fontSize: "14px", marginTop: "2px", color: "#047857" }}>
+                        {subscription.daysLeft}{" "}
+                        {subscription.daysLeft === 1 ? "Day" : "Days"} Left
+                      </div>
+                      <div style={{ fontSize: "12px", color: "#475569" }}>
+                        {subscription.planName || `${subscription.planDuration || ""} Months`} • Until{" "}
+                        {formatShortDate(subscription.expiry)}
+                      </div>
+                    </>
+                  ) : (
+                    <div style={{ fontWeight: 600, fontSize: "13px", marginTop: "2px", color: "#b91c1c" }}>
+                      {subscription.lastExpired
+                        ? `Expired on ${formatShortDate(subscription.lastExpired.expiry)}`
+                        : "No active plan"}
+                    </div>
+                  )}
+                  <button
+                    onClick={() => (window.location.href = "/subscription?renew=true")}
+                    style={{
+                      marginTop: "8px",
+                      width: "100%",
+                      background: "#324e31",
+                      color: "#fff",
+                      border: "none",
+                      borderRadius: "6px",
+                      padding: "6px 10px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {subscription.active ? "Renew / Extend Plan" : "Subscribe / Renew"}
+                  </button>
+                </div>
+              )}
+
+              {/* DASHBOARD BUTTON */}
+              <button
+                onClick={() => (window.location.href = "/customer")}
+                style={{
+                  width: "100%",
+                  background: "transparent",
+                  border: "none",
+                  padding: "10px 15px",
+                  textAlign: "left",
+                  cursor: "pointer",
+                  fontWeight: 500,
+                  color: "#0f172a",
+                }}
+              >
+                Dashboard
+              </button>
+
+              {/* ✅ LOGOUT BUTTON */}
+              <button
+                onClick={handleLogout}
+                style={{
+                  width: "100%",
+                  background: "transparent",
+                  border: "none",
+                  padding: "10px 15px",
+                  textAlign: "left",
+                  cursor: "pointer",
+                  color: "#ff4d4f",
+                  fontWeight: 500,
+                }}
+              >
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     );
   };
@@ -373,6 +526,49 @@ const renderDesktopMenu = () => (
     </a>
   ) : (
     <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      {subscription && (
+        <div
+          style={{
+            padding: "10px 12px",
+            borderRadius: "8px",
+            background: subscription.active ? "#ecfdf5" : "#fef2f2",
+            border: subscription.active ? "1px solid #6ee7b7" : "1px solid #fca5a5",
+            fontSize: "13px",
+          }}
+        >
+          <div style={{ fontWeight: 700, color: subscription.active ? "#047857" : "#b91c1c" }}>
+            {subscription.active
+              ? `${subscription.daysLeft} ${subscription.daysLeft === 1 ? "Day" : "Days"} Left`
+              : "Subscription Expired / Inactive"}
+          </div>
+          {subscription.active && (
+            <div style={{ fontSize: "12px", color: "#475569", marginTop: "2px" }}>
+              Valid until {formatShortDate(subscription.expiry)}
+            </div>
+          )}
+          <button
+            onClick={() => {
+              closeMobileMenu();
+              window.location.href = "/subscription?renew=true";
+            }}
+            style={{
+              marginTop: "8px",
+              width: "100%",
+              padding: "7px 10px",
+              border: "none",
+              background: "#324e31",
+              color: "#fff",
+              borderRadius: "6px",
+              cursor: "pointer",
+              fontWeight: 600,
+              fontSize: "12px",
+            }}
+          >
+            {subscription.active ? "Renew / Extend Plan" : "Renew Subscription"}
+          </button>
+        </div>
+      )}
+
       <button
         onClick={() => {
           closeMobileMenu();
