@@ -11,7 +11,7 @@ const Login = () => {
     password: "",
   });
 
-  const [keepLoggedIn, setKeepLoggedIn] = useState(false);
+  const [keepLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
   const [message, setMessage] = useState(null);
@@ -43,12 +43,19 @@ const Login = () => {
         localStorage.clear();
         sessionStorage.clear();
       }
-    } catch {}
+    } catch {
+      // ignore invalid token
+    }
   }, [navigate]);
 
   /* ================= INPUT ================= */
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.id]: e.target.value });
+    const { id, value } = e.target;
+    setForm((prev) => ({ ...prev, [id]: value }));
+    if (id === "email" && otpSent) {
+      setOtpSent(false);
+      setOtp("");
+    }
   };
 
   /* ================= PASSWORD LOGIN ================= */
@@ -100,7 +107,7 @@ const Login = () => {
       localStorage.removeItem("redirectAfterLogin");
 
       navigate(redirectTo, { replace: true });
-    } catch (err) {
+    } catch {
       setLoading(false);
       setMessage({
         type: "error",
@@ -196,6 +203,10 @@ const Login = () => {
   /* ================= VERIFY OTP ================= */
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
+
+    if (!otpSent) {
+      return handleSendOtp();
+    }
 
     if (!otp) {
       return setMessage({ type: "error", text: "Enter OTP" });
@@ -342,7 +353,6 @@ const Login = () => {
                 />
               </div>
 
-              {/* ✅ PASSWORD WITH ICON */}
               {!isOtpMode && (
                 <div className="h-field">
                   <label htmlFor="password">Password*</label>
@@ -352,7 +362,58 @@ const Login = () => {
                     onChange={handleChange}
                     required
                   />
+                  <div className="h-forgot-row">
+                    <button
+                      type="button"
+                      className="h-text-link"
+                      onClick={() => navigate("/forgot-password")}
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
                 </div>
+              )}
+
+              {isOtpMode && !otpSent && (
+                <button
+                  type="button"
+                  className="h-primary-btn"
+                  onClick={handleSendOtp}
+                  disabled={otpLoading}
+                >
+                  {otpLoading ? "Sending OTP..." : "Send OTP"}
+                </button>
+              )}
+
+              {isOtpMode && otpSent && (
+                <>
+                  <div className="h-field">
+                    <label htmlFor="otp">OTP*</label>
+                    <input
+                      id="otp"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                      placeholder="Enter 6-digit OTP"
+                      required
+                    />
+                  </div>
+
+                  <button type="submit" className="h-primary-btn" disabled={loading}>
+                    {loading ? "Verifying..." : "Verify OTP & Sign In"}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="h-text-link h-resend-otp-btn"
+                    onClick={handleSendOtp}
+                    disabled={otpLoading}
+                  >
+                    {otpLoading ? "Sending..." : "Resend OTP"}
+                  </button>
+                </>
               )}
 
               {!isOtpMode && (
@@ -363,7 +424,7 @@ const Login = () => {
             </form>
 
             <p className="h-register-text">
-              Already have an account?{" "}
+              Don't have an account?{" "}
               <button
                 type="button"
                 className="h-text-link"

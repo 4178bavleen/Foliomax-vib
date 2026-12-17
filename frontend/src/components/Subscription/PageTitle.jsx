@@ -8,7 +8,7 @@ function PageTitle() {
   <div className="bg-layer" style={{backgroundImage: 'url(assets/images/background/page-title.jpg)'}} />
   <div className="auto-container">
     <div className="content-box">
-      <h1>Subscriptions</h1>
+      <h1>Membership</h1>
       <ul className="bread-crumb clearfix">
         <li><a href="/">Home</a></li>
         <li>Subscription</li>

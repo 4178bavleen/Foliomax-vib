@@ -5,7 +5,7 @@ export default function SubsFAQ() {
 
  const faqs = [
   {
-    question: "What subscription plans does Foliomax offer?",
+    question: "What membership plans does Foliomax offer?",
     answer:
       "Foliomax offers three plans: Basic, Premium, and Pro. Each plan includes different levels of stock insights, curated lists, premium research, and advanced tools. You can choose the plan that best fits your investment journey."
   },
@@ -20,14 +20,14 @@ export default function SubsFAQ() {
       "We support UPI, debit/credit cards, net banking, and most major digital wallets. Payments are securely processed through trusted payment gateways."
   },
   {
-    question: "Is my subscription auto-renewed?",
+    question: "Is my membership auto-renewed?",
     answer:
-      "Yes. All Foliomax subscriptions renew automatically to ensure uninterrupted access. You will be notified before each renewal, and you can turn off auto-renewal anytime from your account settings."
+      "Yes. All Foliomax memberships renew automatically to ensure uninterrupted access. You will be notified before each renewal, and you can turn off auto-renewal anytime from your account settings."
   },
   {
-    question: "Can I cancel my subscription anytime?",
+    question: "Can I cancel my membership anytime?",
     answer:
-      "Absolutely. You can cancel your subscription at any time directly from your dashboard. After cancellation, you will continue to have access until your current billing cycle ends."
+      "Absolutely. You can cancel your membership at any time directly from your dashboard. After cancellation, you will continue to have access until your current billing cycle ends."
   },
   {
     question: "Do I get a refund if I cancel early?",

@@ -8,7 +8,7 @@ function SubsCta() {
   <div className="pattern-layer" style={{backgroundImage: 'url(assets/images/shape/shape-46.png)'}} />
   <div className="auto-container">
     <div className="inner-box">
-      <h2>Subscription inquiry, Any questions?</h2>
+      <h2>Membership inquiry, Any questions?</h2>
       <p>Inquire with Confidence, Excel with Service.</p>
       <ul className="info-list">
         <li>
