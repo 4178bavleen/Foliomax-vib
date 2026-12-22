@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Play,
   Lock,
-  Download,
   Clock,
   Layers,
   Tag,
@@ -208,10 +207,14 @@ export default function CoursePlayer() {
 
     if (isVideo) {
       return (
-        <div className="cp-player cp-player-video">
+        <div
+          className="cp-player cp-player-video"
+          onContextMenu={(e) => e.preventDefault()}
+        >
           <video
             key={accessUrl}
             controls
+            controlsList="nodownload"
             preload="metadata"
             poster={course.thumbnailUrl || undefined}
             src={accessUrl}
@@ -224,17 +227,20 @@ export default function CoursePlayer() {
 
     if (isEmbed) {
       return (
-        <div className="cp-player cp-player-doc">
+        <div
+          className="cp-player cp-player-doc"
+          onContextMenu={(e) => e.preventDefault()}
+        >
           <iframe
             key={accessUrl}
             title={course.title}
-            src={`${accessUrl}#toolbar=1`}
+            src={`${accessUrl.split("#")[0]}#toolbar=0&navpanes=0&scrollbar=0`}
           />
         </div>
       );
     }
 
-    // Office / archive files — download card
+    // Office / archive files — view-only notice (no export/download)
     return (
       <div className="cp-player cp-player-download">
         <div className="cp-dl-card">
@@ -246,15 +252,6 @@ export default function CoursePlayer() {
             {(course.fileType || "").toUpperCase()} material
             {course.fileSize ? ` • ${formatBytes(course.fileSize)}` : ""}
           </p>
-          <a
-            href={accessUrl}
-            download
-            className="cp-btn cp-btn-accent"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Download size={16} /> Download Material
-          </a>
         </div>
       </div>
     );
@@ -429,16 +426,7 @@ export default function CoursePlayer() {
                   >
                     <Play size={15} />
                   </button>
-                ) : (
-                  <a
-                    className="cp-acc-action"
-                    href={accessUrl}
-                    download
-                    title="Download"
-                  >
-                    <Download size={15} />
-                  </a>
-                )}
+                ) : null}
               </div>
             </div>
           </section>
@@ -505,18 +493,6 @@ export default function CoursePlayer() {
                   </>
                 )}
               </button>
-
-              {!isLocked && (
-                <a
-                  className="cp-btn cp-btn-ghost cp-btn-block"
-                  href={accessUrl}
-                  download
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Download size={16} /> Download material
-                </a>
-              )}
 
               <ul className="cp-side-meta">
                 <li>

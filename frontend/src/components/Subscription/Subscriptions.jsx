@@ -20,6 +20,7 @@ function Subscriptions() {
   const [loading, setLoading] = useState(true);
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [subscriptionInfo, setSubscriptionInfo] = useState(null);
+  const [activePdf, setActivePdf] = useState(null);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -304,7 +305,10 @@ function Subscriptions() {
         return;
       }
 
-      window.open(data.url, "_blank");
+      setActivePdf({
+        title: pdf.title || "PDF Document",
+        url: data.url,
+      });
 
     } catch {
       toast.error("Something went wrong");
@@ -526,7 +530,7 @@ function Subscriptions() {
                         {!isPremium && (
                           <button
                             className="premium-btn"
-                            onClick={() => window.open(excel.url, "_blank")}
+                            onClick={() => navigate(`/excel/${excel.id}`)}
                           >
                             View Excel
                           </button>
@@ -664,7 +668,7 @@ function Subscriptions() {
                     <ul className="fm-points">
                       <li>✔ Professional slide deck</li>
                       <li>✔ Structured market analysis</li>
-                      <li>✔ Instant download after unlock</li>
+                      <li>✔ Instant access after unlock</li>
                     </ul>
 
                     <div className="btn-box mt-3">
@@ -704,6 +708,79 @@ function Subscriptions() {
           fetchSubscriptionStatus();
         }}
       />
+
+      {activePdf && (
+        <div
+          onContextMenu={(e) => e.preventDefault()}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "rgba(15, 23, 42, 0.75)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "20px",
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: "1100px",
+              height: "88vh",
+              background: "#ffffff",
+              borderRadius: "14px",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+              boxShadow: "0 20px 50px rgba(0, 0, 0, 0.35)",
+            }}
+          >
+            <div
+              style={{
+                padding: "14px 18px",
+                borderBottom: "1px solid #e2e8f0",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+              }}
+            >
+              <h3 style={{ margin: 0, fontSize: "17px", color: "#0f172a" }}>
+                {activePdf.title}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setActivePdf(null)}
+                aria-label="Close PDF viewer"
+                style={{
+                  width: "34px",
+                  height: "34px",
+                  borderRadius: "999px",
+                  border: "1px solid #e2e8f0",
+                  background: "#ffffff",
+                  fontSize: "18px",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <iframe
+              title={activePdf.title}
+              src={`${activePdf.url.split("#")[0]}#toolbar=0&navpanes=0&scrollbar=0`}
+              style={{
+                width: "100%",
+                flex: 1,
+                border: "none",
+              }}
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

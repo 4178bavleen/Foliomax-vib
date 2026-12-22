@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import * as XLSX from 'xlsx';
 import {
   Search,
   X,
@@ -9,7 +8,6 @@ import {
   ArrowDown,
   Filter,
   RotateCcw,
-  Download,
 } from 'lucide-react';
 import './ExcelViewer.css';
 
@@ -350,31 +348,6 @@ export default function ExcelViewer() {
     hideEmptyRows ||
     hideEmptyCols;
 
-  // Export current filtered / sorted view as Excel
-  const handleExport = () => {
-    try {
-      const exportRows = [];
-      if (headerRow) {
-        exportRows.push(
-          visibleColumnIndices.map((colIdx) => getCellValue(headerRow[colIdx]))
-        );
-      }
-      processedRows.forEach((item) => {
-        exportRows.push(
-          visibleColumnIndices.map((colIdx) => getCellValue(item.data?.[colIdx]))
-        );
-      });
-
-      const ws = XLSX.utils.aoa_to_sheet(exportRows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, currentSheet.name || 'Sheet');
-      const safeName = (fileName || 'Spreadsheet').replace(/[^\w\s-]/gi, '_');
-      XLSX.writeFile(wb, `${safeName}.xlsx`);
-    } catch (err) {
-      console.error('Export error:', err);
-    }
-  };
-
   if (loading) {
     return (
       <div className="excel-page-container">
@@ -517,7 +490,7 @@ export default function ExcelViewer() {
               )}
             </div>
 
-            {/* Right side: Quick toggles, Export & Reset */}
+            {/* Right side: Quick toggles & Reset */}
             <div className="excel-filter-group-right">
               {/* Row 1 as header toggle */}
               <button
@@ -561,17 +534,6 @@ export default function ExcelViewer() {
                   <span>Reset</span>
                 </button>
               )}
-
-              {/* Export button */}
-              <button
-                type="button"
-                onClick={handleExport}
-                className="excel-btn-export"
-                title="Export current view to Excel (.xlsx)"
-              >
-                <Download size={14} />
-                <span>Export</span>
-              </button>
             </div>
           </div>
 

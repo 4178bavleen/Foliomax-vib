@@ -276,29 +276,6 @@
   border-color: #fca5a5;
 }
 
-/* Export button */
-.excel-btn-export {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 13px;
-  background: #2e7d32;
-  color: #ffffff;
-  border: 1px solid #2e7d32;
-  border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 2px rgba(46, 125, 50, 0.2);
-}
-
-.excel-btn-export:hover {
-  background: #256629;
-  border-color: #256629;
-}
-
 /* Status & Active Chips Row */
 .excel-status-bar {
   display: flex;

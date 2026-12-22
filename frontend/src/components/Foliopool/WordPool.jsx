@@ -623,8 +623,15 @@ export default function WordPool() {
 
             {/* PDF VIEWER */}
 
-            {activePdf && (
+            {activePdf && (() => {
+              const rawPdfUrl =
+                activePdf.url || activePdf.pdfUrl || activePdf.fileUrl || "";
+              const viewerPdfUrl = rawPdfUrl
+                ? `${rawPdfUrl.split("#")[0]}#toolbar=0&navpanes=0&scrollbar=0`
+                : "";
+              return (
               <div
+                onContextMenu={(e) => e.preventDefault()}
                 style={{
                   background: "#fff",
                   borderRadius: 12,
@@ -632,6 +639,8 @@ export default function WordPool() {
                   border:
                     "1px solid #e2e8f0",
                   height: "85vh",
+                  display: "flex",
+                  flexDirection: "column",
                 }}
               >
                 <div
@@ -642,6 +651,7 @@ export default function WordPool() {
                     display: "flex",
                     justifyContent:
                       "space-between",
+                    alignItems: "center",
                   }}
                 >
                   <h3 style={{ margin: 0 }}>
@@ -662,20 +672,18 @@ export default function WordPool() {
                 </div>
 
                 <iframe
-                  src={
-                    activePdf.url ||
-                    activePdf.pdfUrl ||
-                    activePdf.fileUrl
-                  }
+                  src={viewerPdfUrl}
                   title="PDF Viewer"
                   width="100%"
                   height="100%"
                   style={{
                     border: "none",
+                    flex: 1,
                   }}
                 />
               </div>
-            )}
+              );
+            })()}
 
             {/* WORD VIEWER */}
 
