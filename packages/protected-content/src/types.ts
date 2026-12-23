@@ -50,12 +50,17 @@ export interface WatermarkOptions {
    * @default 240
    */
   gap?: number;
+  /**
+   * Enables or disables persistent blur blackout manually.
+   */
+  setPersistentBlackout?: (active: boolean) => void;
 }
 
 export type CaptureEventType =
   | 'printscreen'
   | 'print'
   | 'shortcut'
+  | 'devtools'
   | 'blur'
   | 'visibility'
   | 'fullscreen'
@@ -66,6 +71,10 @@ export interface CaptureEvent {
   type: CaptureEventType;
   timestamp: number;
   detail?: Record<string, unknown> | string;
+  /**
+   * Enables or disables persistent blur blackout manually.
+   */
+  setPersistentBlackout?: (active: boolean) => void;
 }
 
 export interface ProtectionOptions {
@@ -103,11 +112,25 @@ export interface ProtectionOptions {
   copyPasteProtection?: boolean;
 
   /**
-   * Optional window blur protection: applies blackout or blur when the window loses focus.
+   * Optional window blur protection: applies blackout when the window loses focus or becomes hidden.
    * Note: false by default to avoid interfering with normal multi-window workflows.
    * @default false
    */
   blurProtection?: boolean;
+
+  /**
+   * Controls how blurProtection behaves:
+   * - 'timed': flashes blackout for `blackoutDuration` ms on blur/hide
+   * - 'persistent': keeps blackout active while window is unfocused/hidden and restores on focus
+   * @default 'timed'
+   */
+  blurMode?: 'timed' | 'persistent';
+
+  /**
+   * Intercept DevTools and save/source shortcuts (F12, Ctrl/Cmd+Shift+I/J/C, Ctrl/Cmd+U, Ctrl/Cmd+S).
+   * @default true
+   */
+  devtoolsProtection?: boolean;
 
   /**
    * Duration in milliseconds for the blackout screen when a capture attempt is detected.
@@ -142,4 +165,8 @@ export interface ProtectionController {
    * Returns true if protection is currently active.
    */
   isProtected: () => boolean;
+  /**
+   * Enables or disables persistent blur blackout manually.
+   */
+  setPersistentBlackout?: (active: boolean) => void;
 }

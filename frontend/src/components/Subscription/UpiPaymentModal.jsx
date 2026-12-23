@@ -31,6 +31,18 @@ const UpiPaymentModal = ({
       setCopied(false);
       setUseStandardQr(false);
     }
+
+    // Pause strict focus-loss blackout while paying via external UPI app
+    window.dispatchEvent(
+      new CustomEvent("foliomax:blur-pause", { detail: { paused: isOpen } })
+    );
+    return () => {
+      if (isOpen) {
+        window.dispatchEvent(
+          new CustomEvent("foliomax:blur-pause", { detail: { paused: false } })
+        );
+      }
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;

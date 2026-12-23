@@ -29,7 +29,8 @@ import ResetPassword from './pages/customer/auth/ResetPassword'
 import CustomerLayout from './layouts/CustomerLayout'
 import Dashboard from './pages/customer/Dashboard'
 
-import ProtectedRoute from "./utils/ProtectedRoute"; 
+import ProtectedRoute from "./utils/ProtectedRoute";
+import SecurityProtection from "./components/SecurityProtection";
 import Profile from './pages/customer/Profile/Profile'
 import Taper from './pages/taper'
 import RetirementCalculator from './components/RetirementCalculator/RetirementCalc'
@@ -43,6 +44,7 @@ import Transaction from './pages/customer/Transactions/Transactions';
 function App() {
   return (
     <Router>
+      <SecurityProtection />
       <Routes>
 
         {/*  Public Website with MainLayout */}

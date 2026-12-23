@@ -11,6 +11,7 @@ import {
   Monitor,
   CheckCircle2,
 } from 'lucide-react';
+import ProtectedPdfCanvasViewer from '../components/ProtectedPdfCanvasViewer';
 import './PresentationViewer.css';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
@@ -282,11 +283,38 @@ export default function PresentationViewer() {
           onContextMenu={(e) => e.preventDefault()}
         >
           {pdfUrl ? (
-            <iframe
-              title={presTitle}
-              className="pv-presentation-frame"
-              src={`${pdfUrl}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
-            />
+            <div style={{ width: '100%', height: isFullscreen ? '100vh' : '78vh', position: 'relative' }}>
+              {isFullscreen && (
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  style={{
+                    position: 'absolute',
+                    top: 10,
+                    right: 14,
+                    zIndex: 20,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '6px 12px',
+                    borderRadius: 8,
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    background: 'rgba(15,23,42,0.85)',
+                    color: '#fff',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Minimize2 size={14} /> Exit Fullscreen
+                </button>
+              )}
+              <ProtectedPdfCanvasViewer
+                url={pdfUrl}
+                title={presTitle}
+                mode="single"
+              />
+            </div>
           ) : isPreparing ? (
             <div className="pv-preparing-container">
               <div className="pv-spinner-ring" />

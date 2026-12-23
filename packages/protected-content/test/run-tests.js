@@ -361,6 +361,56 @@ test('Step 11: Final package API with custom options and cleanup', () => {
   assert.strictEqual(document.getElementById('__protected_content_watermark__'), null);
 });
 
+// 11. Persistent blur shield & DevTools shortcut blocking
+test('Step 12: Persistent blur shield activates on blur and restores on focus; DevTools shortcut blocked', () => {
+  let devtoolsCaught = false;
+  const controller = pc.protectWebsite({
+    blurProtection: true,
+    blurMode: 'persistent',
+    devtoolsProtection: true,
+    onCaptureAttempt: (e) => {
+      if (e.type === 'devtools') devtoolsCaught = true;
+    },
+  });
+
+  // Trigger window blur
+  for (const fn of listeners.get('blur') || []) fn();
+  assert.strictEqual(pc.isBlackoutActive(), true, 'Persistent blackout should activate on blur');
+
+  // Trigger window focus
+  document.visibilityState = 'visible';
+  for (const fn of listeners.get('focus') || []) fn();
+  assert.strictEqual(pc.isBlackoutActive(), false, 'Persistent blackout should clear on focus');
+
+  // Trigger F12
+  let f12Prevented = false;
+  for (const fn of listeners.get('keydown') || []) {
+    fn({
+      key: 'F12',
+      preventDefault: () => {
+        f12Prevented = true;
+      },
+      stopPropagation: () => {},
+    });
+  }
+  assert.strictEqual(f12Prevented, true, 'F12 should be prevented');
+  assert.strictEqual(devtoolsCaught, true, 'DevTools attempt should be reported');
+
+  // Trigger Windows/Meta key pre-arm blackout before Win+Shift+S arrives
+  pc.hideBlackout();
+  for (const fn of listeners.get('keydown') || []) {
+    fn({
+      key: 'Meta',
+      code: 'MetaLeft',
+      preventDefault: () => {},
+      stopPropagation: () => {},
+    });
+  }
+  assert.strictEqual(pc.isBlackoutActive(), true, 'Meta/Win keydown should pre-arm blackout in strict mode');
+
+  controller.unprotect();
+});
+
 console.log('\n====================================================');
 console.log(` RESULTS: ${passed} passed, ${failed} failed`);
 console.log('====================================================');

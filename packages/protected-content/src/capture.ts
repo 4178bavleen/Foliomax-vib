@@ -3,7 +3,8 @@
  * Steps 4 & 8: PrintScreen detection, screenshot shortcuts, focus/visibility/fullscreen monitoring.
  */
 
-import { triggerBlackout } from './overlay';
+import { triggerBlackout, setPersistentBlackout, syncOverlayParent } from './overlay';
+import { syncWatermarkParent } from './watermark';
 import { CaptureEvent } from './types';
 
 let captureCleanup: (() => void) | null = null;
@@ -43,6 +44,56 @@ export function isScreenshotShortcut(e: KeyboardEvent): boolean {
 }
 
 /**
+ * Checks if the user pressed a pre-screenshot OS modifier key so we can black out
+ * the screen BEFORE the OS intercepts Win+Shift+S / Cmd+Shift+3/4/5 and freezes the display buffer.
+ */
+export function isPreScreenshotModifier(e: KeyboardEvent): boolean {
+  const isMac =
+    typeof navigator !== 'undefined' &&
+    /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+
+  const isMetaKey =
+    e.key === 'Meta' ||
+    e.key === 'OS' ||
+    e.code === 'MetaLeft' ||
+    e.code === 'MetaRight';
+
+  if (!isMac) {
+    // On Windows/Linux, pressing the Windows/Super key is not used for typing inside webpages
+    return isMetaKey;
+  }
+
+  // On macOS, Cmd+Shift is the prefix for Cmd+Shift+3/4/5
+  return Boolean(e.metaKey && e.shiftKey);
+}
+
+/**
+ * Checks if a keyboard event corresponds to DevTools, save-page, or view-source shortcuts.
+ */
+export function isDevtoolsOrSaveShortcut(e: KeyboardEvent): string | null {
+  const key = (e.key || '').toLowerCase();
+
+  if (e.key === 'F12') return 'F12';
+
+  const mod = e.ctrlKey || e.metaKey;
+  if (!mod) return null;
+
+  if (e.shiftKey && ['i', 'j', 'c'].includes(key)) {
+    return `Mod+Shift+${key.toUpperCase()}`;
+  }
+
+  // macOS Cmd+Opt+I/J/C
+  if (e.metaKey && e.altKey && ['i', 'j', 'c'].includes(key)) {
+    return `Cmd+Opt+${key.toUpperCase()}`;
+  }
+
+  if (key === 'u') return 'Mod+U';
+  if (key === 's') return 'Mod+S';
+
+  return null;
+}
+
+/**
  * Clears or overwrites the system clipboard if browser permission permits.
  */
 export async function attemptClipboardScrub(): Promise<void> {
@@ -61,6 +112,8 @@ export async function attemptClipboardScrub(): Promise<void> {
 export function enableCaptureDetection(options: {
   blackoutDuration?: number;
   blurProtection?: boolean;
+  blurMode?: 'timed' | 'persistent';
+  devtoolsProtection?: boolean;
   onAttempt?: (event: CaptureEvent) => void;
 }): () => void {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -74,6 +127,8 @@ export function enableCaptureDetection(options: {
 
   const blackoutDuration = options.blackoutDuration ?? 800;
   const blurProtection = options.blurProtection ?? false;
+  const blurMode = options.blurMode ?? 'timed';
+  const devtoolsProtection = options.devtoolsProtection ?? true;
   const onAttempt = options.onAttempt;
 
   const handleCaptureTrigger = (source: string): void => {
@@ -103,6 +158,37 @@ export function enableCaptureDetection(options: {
       handleCaptureTrigger('keydown:ScreenshotShortcut');
       return;
     }
+
+    // Pre-arm blackout on Windows/Super key (or macOS Cmd+Shift) in strict blurProtection mode
+    // so the screen is already black before Win+Shift+S freezes the desktop framebuffer.
+    if (blurProtection && isPreScreenshotModifier(e)) {
+      triggerBlackout(Math.max(blackoutDuration, 1200));
+      if (onAttempt) {
+        onAttempt({
+          type: 'shortcut',
+          timestamp: Date.now(),
+          detail: `Pre-screenshot modifier detected: ${e.key || e.code}`,
+        });
+      }
+      return;
+    }
+
+    if (devtoolsProtection) {
+      const devShortcut = isDevtoolsOrSaveShortcut(e);
+      if (devShortcut) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerBlackout(blackoutDuration);
+        if (onAttempt) {
+          onAttempt({
+            type: 'devtools',
+            timestamp: Date.now(),
+            detail: `Blocked shortcut: ${devShortcut}`,
+          });
+        }
+        return;
+      }
+    }
   };
 
   // 2. Keyup listener: Some Windows keyboards fire PrintScreen on keyup
@@ -126,7 +212,15 @@ export function enableCaptureDetection(options: {
     }
 
     if (isHidden && blurProtection) {
-      triggerBlackout(blackoutDuration);
+      if (blurMode === 'persistent') {
+        setPersistentBlackout(true);
+      } else {
+        triggerBlackout(blackoutDuration);
+      }
+    } else if (!isHidden && blurProtection && blurMode === 'persistent') {
+      if (typeof document.hasFocus !== 'function' || document.hasFocus()) {
+        setPersistentBlackout(false);
+      }
     }
   };
 
@@ -141,16 +235,25 @@ export function enableCaptureDetection(options: {
     }
 
     if (blurProtection) {
-      triggerBlackout(blackoutDuration);
+      if (blurMode === 'persistent') {
+        setPersistentBlackout(true);
+      } else {
+        triggerBlackout(blackoutDuration);
+      }
     }
   };
 
   const handleWindowFocus = (): void => {
-    // Window regained focus
+    if (blurProtection && blurMode === 'persistent' && document.visibilityState !== 'hidden') {
+      setPersistentBlackout(false);
+    }
   };
 
-  // 5. Fullscreen change monitoring
+  // 5. Fullscreen change monitoring — keep overlay & watermark inside fullscreen layer
   const handleFullscreenChange = (): void => {
+    syncOverlayParent();
+    syncWatermarkParent();
+
     const isFullscreen = !!(
       document.fullscreenElement ||
       (document as unknown as { webkitFullscreenElement?: Element }).webkitFullscreenElement
@@ -171,14 +274,17 @@ export function enableCaptureDetection(options: {
   window.addEventListener('blur', handleWindowBlur, false);
   window.addEventListener('focus', handleWindowFocus, false);
   document.addEventListener('fullscreenchange', handleFullscreenChange, false);
+  document.addEventListener('webkitfullscreenchange', handleFullscreenChange, false);
 
   captureCleanup = () => {
+    setPersistentBlackout(false);
     window.removeEventListener('keydown', handleKeyDown, true);
     window.removeEventListener('keyup', handleKeyUp, true);
     document.removeEventListener('visibilitychange', handleVisibilityChange, false);
     window.removeEventListener('blur', handleWindowBlur, false);
     window.removeEventListener('focus', handleWindowFocus, false);
     document.removeEventListener('fullscreenchange', handleFullscreenChange, false);
+    document.removeEventListener('webkitfullscreenchange', handleFullscreenChange, false);
   };
 
   return captureCleanup;

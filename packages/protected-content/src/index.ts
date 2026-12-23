@@ -19,6 +19,7 @@ import {
   createProtectionOverlay,
   removeProtectionOverlay,
   triggerBlackout,
+  setPersistentBlackout,
   hideBlackout,
   isBlackoutActive,
   getOverlayElement,
@@ -49,6 +50,7 @@ import {
 export * from './types';
 export {
   triggerBlackout,
+  setPersistentBlackout,
   hideBlackout,
   isBlackoutActive,
   getOverlayElement,
@@ -104,6 +106,8 @@ export function protectWebsite(options: ProtectionOptions = {}): ProtectionContr
   const tamperDetection = options.tamperDetection ?? true;
   const copyPasteProtection = options.copyPasteProtection ?? true;
   const blurProtection = options.blurProtection ?? false;
+  const blurMode = options.blurMode ?? 'timed';
+  const devtoolsProtection = options.devtoolsProtection ?? true;
   const blackoutDuration = options.blackoutDuration ?? 800;
   const onAttempt = options.onCaptureAttempt;
 
@@ -140,6 +144,8 @@ export function protectWebsite(options: ProtectionOptions = {}): ProtectionContr
     const cleanupCapture = enableCaptureDetection({
       blackoutDuration,
       blurProtection,
+      blurMode,
+      devtoolsProtection,
       onAttempt,
     });
     cleanups.push(cleanupCapture);
@@ -189,6 +195,10 @@ export function protectWebsite(options: ProtectionOptions = {}): ProtectionContr
 
     triggerBlackout: (durationMs?: number) => {
       triggerBlackout(durationMs ?? blackoutDuration);
+    },
+
+    setPersistentBlackout: (active: boolean) => {
+      setPersistentBlackout(active);
     },
 
     updateWatermark: (newOpts: Partial<WatermarkOptions>) => {

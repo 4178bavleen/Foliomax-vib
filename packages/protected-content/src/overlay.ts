@@ -7,7 +7,19 @@ export const OVERLAY_ID = '__protected_content_overlay__';
 
 let overlayElement: HTMLDivElement | null = null;
 let blackoutTimer: ReturnType<typeof setTimeout> | null = null;
-let isBlackout = false;
+let isTimedBlackout = false;
+let isPersistentBlackout = false;
+
+function getMountTarget(): HTMLElement | null {
+  if (typeof document === 'undefined') return null;
+  const fsEl =
+    document.fullscreenElement ||
+    (document as unknown as { webkitFullscreenElement?: Element }).webkitFullscreenElement;
+  if (fsEl && fsEl instanceof HTMLElement) {
+    return fsEl;
+  }
+  return document.body || document.documentElement;
+}
 
 /**
  * Creates and injects the invisible full-screen protection overlay into the DOM.
@@ -25,7 +37,7 @@ export function createProtectionOverlay(): HTMLDivElement {
   const existing = document.getElementById(OVERLAY_ID) as HTMLDivElement | null;
   if (existing) {
     overlayElement = existing;
-    applyOverlayStyles(existing, isBlackout);
+    applyOverlayStyles(existing, isBlackoutActive());
     return existing;
   }
 
@@ -34,15 +46,28 @@ export function createProtectionOverlay(): HTMLDivElement {
   overlay.setAttribute('aria-hidden', 'true');
   overlay.setAttribute('data-protected-element', 'overlay');
 
-  applyOverlayStyles(overlay, isBlackout);
+  applyOverlayStyles(overlay, isBlackoutActive());
 
-  const target = document.body || document.documentElement;
+  const target = getMountTarget();
   if (target) {
     target.appendChild(overlay);
   }
 
   overlayElement = overlay;
   return overlay;
+}
+
+/**
+ * Ensures the overlay is mounted inside the active fullscreen element (or body otherwise)
+ * so fullscreen views cannot escape the blackout layer.
+ */
+export function syncOverlayParent(): void {
+  if (typeof document === 'undefined') return;
+  const overlay = overlayElement || (document.getElementById(OVERLAY_ID) as HTMLDivElement | null);
+  const target = getMountTarget();
+  if (overlay && target && overlay.parentNode !== target) {
+    target.appendChild(overlay);
+  }
 }
 
 /**
@@ -91,8 +116,11 @@ export function triggerBlackout(durationMs = 800): void {
   const overlay = overlayElement || createProtectionOverlay();
   if (!overlay) return;
 
-  isBlackout = true;
+  syncOverlayParent();
+  isTimedBlackout = true;
   applyOverlayStyles(overlay, true);
+  // Flush style/layout synchronously so compositor paints black before OS screenshot grab
+  void overlay.offsetHeight;
 
   // Clear any existing timer so re-triggers extend the blackout properly
   if (blackoutTimer !== null) {
@@ -101,8 +129,30 @@ export function triggerBlackout(durationMs = 800): void {
   }
 
   blackoutTimer = setTimeout(() => {
-    hideBlackout();
+    blackoutTimer = null;
+    isTimedBlackout = false;
+    if (overlayElement) {
+      applyOverlayStyles(overlayElement, isBlackoutActive());
+    }
   }, durationMs);
+}
+
+/**
+ * Toggles persistent blackout (e.g. while window is unfocused/hidden in strict mode).
+ */
+export function setPersistentBlackout(active: boolean): void {
+  if (typeof document === 'undefined') return;
+
+  isPersistentBlackout = active;
+  if (active) {
+    const overlay = overlayElement || createProtectionOverlay();
+    if (!overlay) return;
+    syncOverlayParent();
+    applyOverlayStyles(overlay, true);
+    void overlay.offsetHeight;
+  } else if (overlayElement) {
+    applyOverlayStyles(overlayElement, isBlackoutActive());
+  }
 }
 
 /**
@@ -114,7 +164,8 @@ export function hideBlackout(): void {
     blackoutTimer = null;
   }
 
-  isBlackout = false;
+  isTimedBlackout = false;
+  isPersistentBlackout = false;
   if (overlayElement) {
     applyOverlayStyles(overlayElement, false);
   }
@@ -124,7 +175,7 @@ export function hideBlackout(): void {
  * Returns whether blackout is currently active.
  */
 export function isBlackoutActive(): boolean {
-  return isBlackout;
+  return isTimedBlackout || isPersistentBlackout;
 }
 
 /**

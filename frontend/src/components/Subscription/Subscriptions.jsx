@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./Subscription.css";
 import UpiPaymentModal from "./UpiPaymentModal";
+import ProtectedPdfCanvasViewer from "../ProtectedPdfCanvasViewer";
 import { getToken as getAuthToken } from "../../utils/auth";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://api.foliomax.in";
@@ -769,15 +770,13 @@ function Subscriptions() {
                 ×
               </button>
             </div>
-            <iframe
-              title={activePdf.title}
-              src={`${activePdf.url.split("#")[0]}#toolbar=0&navpanes=0&scrollbar=0`}
-              style={{
-                width: "100%",
-                flex: 1,
-                border: "none",
-              }}
-            />
+            <div style={{ flex: 1, minHeight: 0 }}>
+              <ProtectedPdfCanvasViewer
+                url={activePdf.url}
+                title={activePdf.title}
+                mode="scroll"
+              />
+            </div>
           </div>
         </div>
       )}

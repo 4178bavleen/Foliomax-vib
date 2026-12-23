@@ -16,7 +16,10 @@ import {
   File,
   AlertCircle,
   LogIn,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
+import ProtectedPdfCanvasViewer from "../components/ProtectedPdfCanvasViewer";
 import "./CoursePlayer.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "https://api.foliomax.in";
@@ -54,7 +57,34 @@ export default function CoursePlayer() {
   const [accessUrl, setAccessUrl] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | ready | locked-login | locked-plan | error
   const [errorMsg, setErrorMsg] = useState("");
+  const [videoFs, setVideoFs] = useState(false);
   const playerRef = useRef(null);
+  const videoWrapperRef = useRef(null);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      const fsEl = document.fullscreenElement;
+      // Prevent bare <video> fullscreen from bypassing wrapper watermark/overlay
+      if (fsEl && fsEl.tagName === "VIDEO" && videoWrapperRef.current) {
+        document.exitFullscreen()
+          .then(() => videoWrapperRef.current?.requestFullscreen().catch(() => {}))
+          .catch(() => {});
+        return;
+      }
+      setVideoFs(Boolean(fsEl && fsEl === videoWrapperRef.current));
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  const toggleVideoFullscreen = () => {
+    if (!videoWrapperRef.current) return;
+    if (!document.fullscreenElement) {
+      videoWrapperRef.current.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  };
 
   /* ================= FETCH + ACCESS RESOLUTION ================= */
   useEffect(() => {
@@ -208,19 +238,47 @@ export default function CoursePlayer() {
     if (isVideo) {
       return (
         <div
-          className="cp-player cp-player-video"
+          ref={videoWrapperRef}
+          className={`cp-player cp-player-video ${videoFs ? "cp-video-fs" : ""}`}
           onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
         >
           <video
             key={accessUrl}
             controls
-            controlsList="nodownload"
+            controlsList="nodownload nofullscreen noplaybackrate"
+            disablePictureInPicture
             preload="metadata"
             poster={course.thumbnailUrl || undefined}
             src={accessUrl}
+            onContextMenu={(e) => e.preventDefault()}
           >
             Your browser does not support video playback.
           </video>
+          <button
+            type="button"
+            className="cp-video-fs-btn"
+            onClick={toggleVideoFullscreen}
+            title={videoFs ? "Exit Fullscreen" : "Protected Fullscreen"}
+          >
+            {videoFs ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            <span>{videoFs ? "Exit" : "Fullscreen"}</span>
+          </button>
+        </div>
+      );
+    }
+
+    if ((course.fileType || "").toLowerCase() === "pdf") {
+      return (
+        <div
+          className="cp-player cp-player-doc cp-player-pdf-canvas"
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <ProtectedPdfCanvasViewer
+            url={accessUrl}
+            title={course.title}
+            mode="scroll"
+          />
         </div>
       );
     }

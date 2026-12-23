@@ -13,6 +13,17 @@ const DEFAULT_TEXT = ['CONFIDENTIAL', 'USER: 18472', 'SESSION: A82F91'];
 let watermarkElement: HTMLDivElement | null = null;
 let currentOptions: WatermarkOptions = {};
 
+function getWatermarkMountTarget(): HTMLElement | null {
+  if (typeof document === 'undefined') return null;
+  const fsEl =
+    document.fullscreenElement ||
+    (document as unknown as { webkitFullscreenElement?: Element }).webkitFullscreenElement;
+  if (fsEl && fsEl instanceof HTMLElement) {
+    return fsEl;
+  }
+  return document.body || document.documentElement;
+}
+
 /**
  * Builds an SVG data URL for repeating watermark tiles.
  */
@@ -135,10 +146,12 @@ export function createWatermark(options: WatermarkOptions = {}): HTMLDivElement 
     watermark.setAttribute('aria-hidden', 'true');
     watermark.setAttribute('data-protected-element', 'watermark');
 
-    const target = document.body || document.documentElement;
+    const target = getWatermarkMountTarget();
     if (target) {
       target.appendChild(watermark);
     }
+  } else {
+    syncWatermarkParent();
   }
 
   const svgDataUrl = createWatermarkSvg(lines, angle, fontSize, color, opacity, gap);
@@ -149,6 +162,19 @@ export function createWatermark(options: WatermarkOptions = {}): HTMLDivElement 
 
   watermarkElement = watermark;
   return watermark;
+}
+
+/**
+ * Ensures the watermark element is mounted inside the active fullscreen element
+ * (or document body when not in fullscreen).
+ */
+export function syncWatermarkParent(): void {
+  if (typeof document === 'undefined') return;
+  const wm = watermarkElement || (document.getElementById(WATERMARK_ID) as HTMLDivElement | null);
+  const target = getWatermarkMountTarget();
+  if (wm && target && wm.parentNode !== target) {
+    target.appendChild(wm);
+  }
 }
 
 /**

@@ -164,6 +164,7 @@ app.use("/foliomax/subscription", require("./routes/Admin/Subscriptions/subscrip
 
 app.use("/foliomax/admin/courses", require("./routes/Admin/Courses/courseRoutes"));
 app.use("/foliomax/courses", require("./routes/Admin/Courses/courseRoutes"));
+app.use("/foliomax/security", require("./routes/securityRoutes"));
 
 app.get("/", (req, res) => {
   res.send(`
